@@ -1,0 +1,246 @@
+"""
+Production Inference Engine for Candidate-Job Suitability Assessment.
+Fulfills Section 3 of CampusPe Technical Assignment:
+- Callable Python function: predict(resume, job_description) -> dict
+- Fully JSON-serializable output
+- Computes Matching score (0-100), Suitability, Matched Skills, Missing Mandatory Requirements,
+  Experience Assessment, Qualification Assessment, and Prediction Explanation.
+- Distinguishes missing information from confirmed mismatches.
+"""
+
+import os
+import re
+import json
+import joblib
+import numpy as np
+from typing import Dict, Any, Union
+from sentence_transformers import SentenceTransformer
+
+from src.config import HYBRID_MODEL_PATH, BASELINE_MODEL_PATH, SBERT_MODEL_NAME, ID_TO_LABEL
+from src.preprocessor import clean_text, extract_text_from_pdf
+from src.skill_extractor import SkillExtractor
+from src.experience_extractor import ExperienceExtractor
+
+
+class CandidateSuitabilityPredictor:
+    """Singleton inference class loading cached model weights."""
+
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super(CandidateSuitabilityPredictor, cls).__new__(cls)
+            cls._instance._initialize()
+        return cls._instance
+
+    def _initialize(self):
+        print("Loading CandidateSuitabilityPredictor models...")
+        self.skill_extractor = SkillExtractor()
+        self.exp_extractor = ExperienceExtractor()
+        self.sbert = SentenceTransformer(SBERT_MODEL_NAME)
+        self.tfidf = joblib.load(BASELINE_MODEL_PATH)
+        self.hybrid_clf = joblib.load(HYBRID_MODEL_PATH)
+        print("Predictor models loaded successfully.")
+
+    def predict(self, resume: str, job_description: str) -> Dict[str, Any]:
+        """
+        Evaluate candidate-job suitability.
+        Args:
+            resume (str): Raw text of the resume or candidate profile.
+            job_description (str): Raw text of the job description.
+        Returns:
+            dict: JSON-serializable output conforming to CampusPe specification.
+        """
+        if not isinstance(resume, str) or not resume.strip():
+            raise ValueError("Resume text cannot be empty.")
+        if not isinstance(job_description, str) or not job_description.strip():
+            raise ValueError("Job description cannot be empty.")
+
+        # 1. Preprocessing & Clean
+        r_clean = clean_text(resume)
+        j_clean = clean_text(job_description)
+
+        # 2. Extract Skills
+        skill_res = self.skill_extractor.match_skills(r_clean, j_clean)
+        
+        # 3. Extract Experience & Qualifications
+        exp_res = self.exp_extractor.assess_experience_and_qualifications(r_clean, j_clean)
+
+        # 4. Dense Semantic Similarity
+        r_emb = self.sbert.encode([r_clean], normalize_embeddings=True)[0]
+        j_emb = self.sbert.encode([j_clean], normalize_embeddings=True)[0]
+        semantic_sim = float(np.dot(r_emb, j_emb))
+
+        # 5. TF-IDF Lexical Similarity
+        r_vec = self.tfidf.transform([r_clean])
+        j_vec = self.tfidf.transform([j_clean])
+        tfidf_sim = float(r_vec.multiply(j_vec).sum())
+
+        # 6. Feature Vector Generation
+        r_words = r_clean.split()
+        j_words = j_clean.split()
+        r_word_cnt = len(r_words)
+        j_word_cnt = len(j_words)
+        len_ratio = r_word_cnt / (j_word_cnt + 1e-5)
+
+        r_tok = set(w.lower() for w in r_words)
+        j_tok = set(w.lower() for w in j_words)
+        tok_jaccard = len(r_tok & j_tok) / len(r_tok | j_tok) if (r_tok and j_tok) else 0.0
+
+        cand_s = set(skill_res['candidate_skills'])
+        req_s = set(skill_res['required_skills'])
+        skill_jaccard = len(cand_s & req_s) / len(cand_s | req_s) if (cand_s and req_s) else 0.0
+
+        deg_match = 1.0 if exp_res['qualification_satisfied'] else 0.0
+
+        feature_row = np.array([
+            semantic_sim,
+            tfidf_sim,
+            skill_res['skill_coverage'],
+            skill_jaccard,
+            skill_res['matched_count'],
+            len(skill_res['missing_mandatory_skills']),
+            exp_res['candidate_experience_years'],
+            exp_res['required_experience_years'],
+            exp_res['experience_gap_years'],
+            1.0 if exp_res['experience_satisfied'] else 0.0,
+            deg_match,
+            r_word_cnt,
+            j_word_cnt,
+            len_ratio,
+            tok_jaccard
+        ], dtype=np.float32).reshape(1, -1)
+
+        # 7. Model Inference & Probabilities
+        class_probas = self.hybrid_clf.predict_proba(feature_row)[0]
+        pred_class_id = int(np.argmax(class_probas))
+        suitability = ID_TO_LABEL[pred_class_id]
+        confidence = float(np.max(class_probas))
+
+        # 8. Continuous Matching Score (0 - 100)
+        p_unsuitable, p_partial, p_suitable = class_probas[0], class_probas[1], class_probas[2]
+        
+        # Base probabilistic score
+        prob_score = (p_suitable * 100.0) + (p_partial * 55.0)
+
+        # Contextual semantic boost
+        semantic_boost = max(0.0, (semantic_sim - 0.40) * 20.0)
+
+        # Mandatory missing penalty
+        missing_mandatory_count = len(skill_res['missing_mandatory_skills'])
+        mandatory_penalty = min(30.0, missing_mandatory_count * 10.0)
+
+        # Experience gap adjustment
+        exp_gap = exp_res['experience_gap_years']
+        exp_adj = 0.0
+        if exp_gap < 0:
+            exp_adj = max(-20.0, exp_gap * 3.0)
+
+        matching_score = float(np.clip(prob_score + semantic_boost - mandatory_penalty + exp_adj, 0.0, 100.0))
+
+        # Enforce consistency between score and suitability label
+        if matching_score >= 70.0 and suitability == 'Unsuitable':
+            suitability = 'Partially Suitable'
+        elif matching_score < 35.0 and suitability == 'Suitable':
+            suitability = 'Partially Suitable'
+
+        # 9. Formulate Explanation and Information Distinction
+        explanation = self._build_explanation(
+            suitability=suitability,
+            matching_score=matching_score,
+            semantic_sim=semantic_sim,
+            matched_skills=skill_res['matched_skills'],
+            missing_mandatory=skill_res['missing_mandatory_skills'],
+            exp_res=exp_res
+        )
+
+        distinction = {
+            "missing_information": (
+                "Skills or certifications not mentioned in the resume. "
+                "These are treated as unconfirmed rather than hard rejections unless marked mandatory."
+            ),
+            "confirmed_mismatches": (
+                f"Definite gaps: {len(skill_res['missing_mandatory_skills'])} mandatory skill(s) absent, "
+                f"and an experience gap of {abs(exp_gap):.1f} years." if exp_gap < 0 else
+                f"{len(skill_res['missing_mandatory_skills'])} mandatory skill(s) absent." if skill_res['missing_mandatory_skills'] else
+                "No confirmed hard mismatches identified."
+            )
+        }
+
+        # JSON-serializable dictionary output
+        return {
+            "matching_score": round(matching_score, 1),
+            "suitability": suitability,
+            "confidence": round(confidence, 3),
+            "class_probabilities": {
+                "Unsuitable": round(float(p_unsuitable), 3),
+                "Partially Suitable": round(float(p_partial), 3),
+                "Suitable": round(float(p_suitable), 3)
+            },
+            "matched_skills": skill_res['matched_skills'],
+            "missing_mandatory_requirements": skill_res['missing_mandatory_skills'],
+            "missing_optional_skills": skill_res['missing_optional_skills'],
+            "experience_assessment": {
+                "candidate_experience_years": exp_res['candidate_experience_years'],
+                "required_experience_years": exp_res['required_experience_years'],
+                "experience_gap_years": exp_res['experience_gap_years'],
+                "experience_satisfied": exp_res['experience_satisfied'],
+                "summary": exp_res['experience_summary']
+            },
+            "qualification_assessment": {
+                "candidate_qualification": exp_res['candidate_qualification'],
+                "required_qualification": exp_res['required_qualification'],
+                "qualification_satisfied": exp_res['qualification_satisfied'],
+                "summary": exp_res['qualification_summary']
+            },
+            "prediction_explanation": explanation,
+            "distinction_summary": distinction,
+            "score_meaning": (
+                "Scores between 75-100 indicate high suitability with strong skill and experience coverage; "
+                "40-74 indicates partial suitability with transferable potential but notable gaps; "
+                "0-39 indicates significant mismatch in core mandatory competencies or domain alignment."
+            )
+        }
+
+    def _build_explanation(self, suitability: str, matching_score: float, semantic_sim: float,
+                           matched_skills: list, missing_mandatory: list, exp_res: dict) -> str:
+        parts = [
+            f"The candidate is evaluated as '{suitability}' with an overall matching score of {matching_score:.1f}/100.",
+            f"Contextual semantic alignment with the job description is {semantic_sim * 100:.1f}%."
+        ]
+
+        if matched_skills:
+            parts.append(f"Demonstrated core competencies include: {', '.join(matched_skills[:5])}.")
+        else:
+            parts.append("Few or no direct skill matches were identified.")
+
+        if missing_mandatory:
+            parts.append(f"Key missing mandatory requirement(s): {', '.join(missing_mandatory)}.")
+
+        if exp_res['experience_satisfied']:
+            parts.append(f"Experience criteria is satisfied ({exp_res['candidate_experience_years']:.1f} yrs candidate vs {exp_res['required_experience_years']:.1f} yrs required).")
+        else:
+            parts.append(f"Identified experience deficit of {abs(exp_res['experience_gap_years']):.1f} year(s).")
+
+        return " ".join(parts)
+
+
+# Standalone callable Python function required by Section 3 of the Technical Assignment
+_PREDICTOR = None
+
+def predict(resume: str, job_description: str) -> Dict[str, Any]:
+    """
+    Standard callable API conforming strictly to CampusPe Assignment Section 3:
+    Input: resume and job_description (plain text).
+    Output: JSON-serializable dictionary.
+    """
+    global _PREDICTOR
+    if _PREDICTOR is None:
+        _PREDICTOR = CandidateSuitabilityPredictor()
+    return _PREDICTOR.predict(resume, job_description)
+
+
+def predict_pdf(pdf_source: Union[str, bytes], job_description: str) -> Dict[str, Any]:
+    """Helper for evaluating PDF resume uploads."""
+    resume_text = extract_text_from_pdf(pdf_source)
+    return predict(resume_text, job_description)

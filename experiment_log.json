@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-11-28T11:07:45Z",
+  "dataset_size_sampled": 2400,
+  "train_size": 1920,
+  "test_size": 480,
+  "features_count": 15,
+  "feature_names": [
+    "semantic_similarity",
+    "tfidf_similarity",
+    "skill_coverage",
+    "skill_jaccard",
+    "matched_skill_count",
+    "missing_mandatory_count",
+    "candidate_experience_years",
+    "required_experience_years",
+    "experience_gap",
+    "experience_satisfied",
+    "qualification_match",
+    "resume_word_count",
+    "jd_word_count",
+    "length_ratio",
+    "token_jaccard"
+  ],
+  "models_benchmark": [
+    {
+      "model_name": "Baseline (TF-IDF + Heuristic)",
+      "accuracy": 0.40208333333333335,
+      "macro_f1": 0.2834965081421323,
+      "weighted_f1": 0.34832771771173276,
+      "precision_macro": 0.24825332431823308,
+      "recall_macro": 0.33133087945922174
+    },
+    {
+      "model_name": "Classical ML (HistGradientBoosting)",
+      "accuracy": 0.56875,
+      "macro_f1": 0.5098744952526465,
+      "weighted_f1": 0.5532219387755101,
+      "precision_macro": 0.5317004467331264,
+      "recall_macro": 0.5041669560386138,
+      "roc_auc_ovr": 0.7290723001501144
+    },
+    {
+      "model_name": "Semantic NLP (SBERT all-MiniLM-L6-v2)",
+      "accuracy": 0.5083333333333333,
+      "macro_f1": 0.2804400839335337,
+      "weighted_f1": 0.3809026399364827,
+      "precision_macro": 0.29684323167469234,
+      "recall_macro": 0.35459638400814875,
+      "roc_auc_ovr": 0.5903976320044283
+    },
+    {
+      "model_name": "Hybrid Ensemble (Contextual SBERT + Structured Constraints)",
+      "accuracy": 0.5625,
+      "macro_f1": 0.4343841174236494,
+      "weighted_f1": 0.5024070557126514,
+      "precision_macro": 0.5549773669595649,
+      "recall_macro": 0.44593374539898606,
+      "roc_auc_ovr": 0.7187151411009678
+    }
+  ],
+  "winning_model": "Hybrid Ensemble (Contextual SBERT + Structured Constraints)",
+  "cross_validation_5fold": {
+    "mean_macro_f1": 0.4013216025073979,
+    "std_macro_f1": 0.023213744469590205,
+    "mean_accuracy": 0.5489583333333334,
+    "std_accuracy": 0.009081039465709737
+  }
+}
