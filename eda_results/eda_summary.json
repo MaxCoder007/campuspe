@@ -16,7 +16,7 @@
     {
       "finding_number": 1,
       "title": "Dense Contextual Embeddings Outperform Surface Lexical Overlap",
-      "observation": "SBERT contextual similarity achieves a correlation of 0.22 with ground-truth suitability, compared to only 0.24 for TF-IDF and 0.20 for raw Jaccard overlap.",
+      "observation": "SBERT contextual similarity achieves a correlation of 0.22 with suitability, compared to only 0.24 for TF-IDF and 0.20 for Jaccard overlap.",
       "implication": "Keyword matching alone fails because synonyms, context, and seniority are completely ignored by n-gram overlap."
     },
     {
