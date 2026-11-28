@@ -1,0 +1,57 @@
+[
+    {
+        "resume_text": "Experienced Data Scientist with 3 years of experience in ML, DL, NLP, and CV. Skilled in Python, SQL, TF-IDF, CNN, RNN, and NLP techniques. Worked on predictive modeling, data preprocessing, feature engineering, and model evaluation. Familiar with AWS, Docker, and Git.",
+        "job_description_text": "We are looking for a Data Scientist with experience in Machine Learning, Deep Learning, Natural Language Processing, and Computer Vision. The candidate should have strong skills in Python, Structured Query Language, Term Frequency-Inverse Document Frequency, Convolutional Neural Networks, and Recurrent Neural Networks. Responsibilities include predictive modeling, data preprocessing, feature engineering, and model evaluation. Experience with Amazon Web Services, Docker, and Git is preferred.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Software Developer with experience in Java, JS, HTML, CSS, REST APIs, DBMS, OOP, and DSA. Familiar with React, Node.js, MongoDB, and Git. Developed web applications and implemented API integrations.",
+        "job_description_text": "We are seeking a Software Developer proficient in Java, JavaScript, HyperText Markup Language, Cascading Style Sheets, Representational State Transfer Application Programming Interfaces, Database Management Systems, Object-Oriented Programming, and Data Structures and Algorithms. Knowledge of React, Node.js, MongoDB, and Git is required. Experience developing web applications and implementing application programming interface integrations is desirable.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Data Analyst with 2 years of experience in SQL, Excel, BI, ETL, and EDA. Skilled in Power BI, Tableau, Python, and data visualization. Worked on dashboards, reporting, and business analysis.",
+        "job_description_text": "We require a Data Analyst with experience in Structured Query Language, Microsoft Excel, Business Intelligence, Extract, Transform, and Load processes, and Exploratory Data Analysis. The candidate should be proficient in Power BI, Tableau, Python, and data visualization. Responsibilities include dashboard development, reporting, and business analysis.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Fresher with knowledge of Python, ML, DL, NLP, and SQL. Completed academic projects on sentiment analysis and image classification. Familiar with NumPy, Pandas, and Scikit-learn.",
+        "job_description_text": "We are hiring an entry-level Machine Learning Engineer with knowledge of Python, Machine Learning, Deep Learning, Natural Language Processing, and Structured Query Language. The candidate should understand NumPy, Pandas, and Scikit-learn. Academic projects involving sentiment analysis and image classification are desirable.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Java Developer with 4 years of experience in Java, Spring, REST API, SQL, and Microservices. Skilled in backend development, unit testing, debugging, and Git. Limited experience with cloud technologies.",
+        "job_description_text": "We are looking for a Java Developer with strong experience in Java, Spring Framework, Representational State Transfer Application Programming Interfaces, Structured Query Language, and Microservices Architecture. The candidate should have experience in backend development, unit testing, debugging, and Git. Knowledge of cloud computing platforms is mandatory.",
+        "label": "Potential Fit"
+    },
+    {
+        "resume_text": "Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation.",
+        "job_description_text": "We need a Digital Marketing Specialist with experience in Search Engine Optimization, Search Engine Marketing, Social Media Marketing, Customer Relationship Management, and Pay-Per-Click advertising. The candidate should know Google Analytics, content marketing, campaign management, and lead generation.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Mechanical Engineer with knowledge of CAD, CAM, FEA, CNC, and GD&T. Experienced in product design, manufacturing processes, and quality control.",
+        "job_description_text": "We are seeking a Mechanical Engineer with knowledge of Computer-Aided Design, Computer-Aided Manufacturing, Finite Element Analysis, Computer Numerical Control, and Geometric Dimensioning and Tolerancing. Experience in product design, manufacturing processes, and quality control is required.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Candidate with skills in Python, SQL, ML, NLP, and AWS. Has 1 year of experience in data analysis and basic model development. No experience in production deployment or MLOps.",
+        "job_description_text": "We require a Machine Learning Engineer with expertise in Python, Structured Query Language, Machine Learning, Natural Language Processing, and Amazon Web Services. The candidate must have at least 3 years of experience, production model deployment experience, and knowledge of Machine Learning Operations.",
+        "label": "Potential Fit"
+    },
+    {
+        "resume_text": "Graphic Designer skilled in PS, AI, Figma, UI, UX, and prototyping. Created social media creatives, website layouts, and mobile application designs.",
+        "job_description_text": "We are hiring a UI/UX Designer proficient in Adobe Photoshop, Adobe Illustrator, Figma, User Interface Design, User Experience Design, and prototyping. Responsibilities include creating social media creatives, website layouts, and mobile application designs.",
+        "label": "Good Fit"
+    },
+    {
+        "resume_text": "Candidate with experience in C, C++, Java, and basic DSA. Familiar with programming fundamentals and academic coding projects. No experience in web development, databases, or cloud computing.",
+        "job_description_text": "We are looking for a Full Stack Developer with strong skills in JavaScript, React, Node.js, Structured Query Language, Database Management Systems, and cloud computing. The candidate must have experience building full stack web applications and deploying them to cloud platforms.",
+        "label": "No Fit"
+    },
+    {
+        "resume_text": "Mechanical Engineer with 4 years of experience in CAD, CAM, CNC, FEA, and GD&T. Skilled in AutoCAD, SolidWorks, product design, manufacturing processes, and quality control. Experienced in mechanical component design and production planning.",
+        "job_description_text": "We are hiring a Senior Data Scientist with at least 5 years of experience in Machine Learning, Deep Learning, Natural Language Processing, and Computer Vision. The candidate must have strong expertise in Python, TensorFlow, PyTorch, Structured Query Language, and statistical modeling. Experience in developing and deploying machine learning models in production is mandatory. A Master's degree in Computer Science, Data Science, or a related field is required.",
+        "label": "No Fit"
+    }
+]

@@ -17,7 +17,7 @@ from typing import Dict, Any, Union
 from sentence_transformers import SentenceTransformer
 
 from src.config import HYBRID_MODEL_PATH, BASELINE_MODEL_PATH, SBERT_MODEL_NAME, ID_TO_LABEL
-from src.preprocessor import clean_text, extract_text_from_pdf
+from src.preprocessor import clean_text, mask_negations, extract_text_from_pdf
 from src.skill_extractor import SkillExtractor
 from src.experience_extractor import ExperienceExtractor
 
@@ -59,15 +59,16 @@ class CandidateSuitabilityPredictor:
         # 1. Preprocessing & Clean
         r_clean = clean_text(resume)
         j_clean = clean_text(job_description)
+        r_effective = mask_negations(r_clean)
 
-        # 2. Extract Skills
-        skill_res = self.skill_extractor.match_skills(r_clean, j_clean)
+        # 2. Extract Skills (using negation-aware text to prevent counting stated non-experience)
+        skill_res = self.skill_extractor.match_skills(r_effective, j_clean)
         
         # 3. Extract Experience & Qualifications
         exp_res = self.exp_extractor.assess_experience_and_qualifications(r_clean, j_clean)
 
         # 4. Dense Semantic Similarity
-        r_emb = self.sbert.encode([r_clean], normalize_embeddings=True)[0]
+        r_emb = self.sbert.encode([r_effective], normalize_embeddings=True)[0]
         j_emb = self.sbert.encode([j_clean], normalize_embeddings=True)[0]
         semantic_sim = float(np.dot(r_emb, j_emb))
 
@@ -138,11 +139,27 @@ class CandidateSuitabilityPredictor:
 
         matching_score = float(np.clip(prob_score + semantic_boost - mandatory_penalty + exp_adj, 0.0, 100.0))
 
-        # Enforce consistency between score and suitability label
-        if matching_score >= 70.0 and suitability == 'Unsuitable':
+        # Enforce deterministic recruitment gatekeepers and score-to-suitability alignment
+        matched_count = skill_res['matched_count']
+        req_count = len(skill_res['required_skills'])
+
+        # Gatekeeper 1: Zero skills matched when skills are explicitly required -> Hard Unsuitable
+        if req_count > 0 and matched_count == 0:
+            matching_score = min(matching_score, 32.0)
+            suitability = 'Unsuitable'
+        # Gatekeeper 2: Missing mandatory requirements -> Candidate can NEVER be fully Suitable
+        elif missing_mandatory_count > 0:
+            if matching_score < 40.0:
+                suitability = 'Unsuitable'
+            else:
+                suitability = 'Partially Suitable'
+        # Standard score band mapping
+        elif matching_score >= 65.0:
+            suitability = 'Suitable'
+        elif matching_score >= 40.0:
             suitability = 'Partially Suitable'
-        elif matching_score < 35.0 and suitability == 'Suitable':
-            suitability = 'Partially Suitable'
+        else:
+            suitability = 'Unsuitable'
 
         # 9. Formulate Explanation and Information Distinction
         explanation = self._build_explanation(

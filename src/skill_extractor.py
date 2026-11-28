@@ -41,6 +41,7 @@ CANONICAL_SKILL_MAP = {
     "generative ai": ["generative ai", "genai", "prompt engineering", "langchain", "rag"],
 
     # Cloud & DevOps
+    "cloud computing": ["cloud computing", "cloud platforms", "cloud technologies", "cloud"],
     "aws": ["aws", "amazon web services", "ec2", "s3", "lambda", "sagemaker"],
     "azure": ["azure", "microsoft azure", "azure devops"],
     "gcp": ["gcp", "google cloud", "google cloud platform", "bigquery"],

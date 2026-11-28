@@ -1,0 +1,16 @@
+{
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_size": 150,
+    "feature_dimension": 1537,
+    "classifier": "LogisticRegression",
+    "C": 0.1,
+    "class_weight": "balanced",
+    "classes": [
+        "Good Fit",
+        "No Fit",
+        "Potential Fit"
+    ],
+    "primary_metric": "macro_f1",
+    "test_accuracy": 0.5139283683911313,
+    "test_macro_f1": 0.4903975300372105
+}

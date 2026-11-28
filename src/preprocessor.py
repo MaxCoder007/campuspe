@@ -56,6 +56,18 @@ def extract_text_from_pdf(pdf_bytes_or_path) -> str:
     raise ValueError("Failed to extract text from PDF. Ensure the PDF contains readable text.")
 
 
+def mask_negations(text: str) -> str:
+    """
+    Mask phrases expressing absence of experience:
+    e.g. 'no experience in web development', 'limited experience with cloud'
+    Prevents negation blindness in dense embeddings and skill extractors.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return ""
+    neg_pattern = r'(?i)\b(?:no|not|neither|nor|without|never|limited|little|lack(?:ing)?)\s+(?:prior|hands-on|professional|practical)?\s*(?:experience|knowledge|exposure|skills?|background)?\s*(?:in|with|of)?\s+[^.!?;\n]+'
+    return re.sub(neg_pattern, ' ', text)
+
+
 def clean_text(text: str) -> str:
     """
     Standardize text:
