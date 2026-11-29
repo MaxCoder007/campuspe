@@ -47,6 +47,12 @@ class CandidateSuitabilityPredictor:
         else:
             print("Notice: sentence-transformers not installed. Operating in lightweight serverless mode.")
             self.sbert = None
+        from src.config import MODELS_DIR
+        if not BASELINE_MODEL_PATH.exists():
+            raise FileNotFoundError(f"Missing baseline model file: {BASELINE_MODEL_PATH}. Available in dir: {list(MODELS_DIR.glob('*')) if MODELS_DIR.exists() else 'MODELS_DIR does not exist'}")
+        if not HYBRID_MODEL_PATH.exists():
+            raise FileNotFoundError(f"Missing hybrid model file: {HYBRID_MODEL_PATH}. Available in dir: {list(MODELS_DIR.glob('*')) if MODELS_DIR.exists() else 'MODELS_DIR does not exist'}")
+
         self.tfidf = joblib.load(BASELINE_MODEL_PATH)
         self.hybrid_clf = joblib.load(HYBRID_MODEL_PATH)
         print("Predictor models loaded successfully.")

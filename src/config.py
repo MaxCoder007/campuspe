@@ -8,7 +8,14 @@ from pathlib import Path
 # Paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
-MODELS_DIR = BASE_DIR / "models"
+
+# Robust MODELS_DIR discovery for local, container, and Vercel serverless environments
+candidate_model_dirs = [
+    BASE_DIR / "models",
+    Path.cwd() / "models",
+    Path("/var/task/models")
+]
+MODELS_DIR = next((d for d in candidate_model_dirs if d.exists()), BASE_DIR / "models")
 EDA_DIR = BASE_DIR / "eda_results"
 
 # Serverless-friendly cache directories
