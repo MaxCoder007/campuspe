@@ -8,6 +8,7 @@ import json
 import joblib
 import numpy as np
 from typing import Dict, Any, Union
+from pathlib import Path
 
 try:
     from sentence_transformers import SentenceTransformer
@@ -29,8 +30,13 @@ class CandidateSuitabilityPredictor:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(CandidateSuitabilityPredictor, cls).__new__(cls)
-            cls._instance._initialize()
+            instance = super(CandidateSuitabilityPredictor, cls).__new__(cls)
+            try:
+                instance._initialize()
+                cls._instance = instance
+            except Exception as e:
+                cls._instance = None
+                raise e
         return cls._instance
 
     def _initialize(self):
@@ -47,15 +53,20 @@ class CandidateSuitabilityPredictor:
         else:
             print("Notice: sentence-transformers not installed. Operating in lightweight serverless mode.")
             self.sbert = None
-        from src.config import MODELS_DIR
-        if not BASELINE_MODEL_PATH.exists():
-            raise FileNotFoundError(f"Missing baseline model file: {BASELINE_MODEL_PATH}. Available in dir: {list(MODELS_DIR.glob('*')) if MODELS_DIR.exists() else 'MODELS_DIR does not exist'}")
-        if not HYBRID_MODEL_PATH.exists():
-            raise FileNotFoundError(f"Missing hybrid model file: {HYBRID_MODEL_PATH}. Available in dir: {list(MODELS_DIR.glob('*')) if MODELS_DIR.exists() else 'MODELS_DIR does not exist'}")
 
-        self.tfidf = joblib.load(BASELINE_MODEL_PATH)
-        self.hybrid_clf = joblib.load(HYBRID_MODEL_PATH)
-        print("Predictor models loaded successfully.")
+        from src.config import MODELS_DIR, BASELINE_MODEL_PATH, HYBRID_MODEL_PATH
+        possible_base = [BASELINE_MODEL_PATH, Path.cwd() / "models" / "baseline_tfidf.joblib", Path("/var/task/models/baseline_tfidf.joblib")]
+        possible_hybrid = [HYBRID_MODEL_PATH, Path.cwd() / "models" / "hybrid_ensemble.joblib", Path("/var/task/models/hybrid_ensemble.joblib")]
+
+        actual_base = next((p for p in possible_base if p.exists()), None)
+        actual_hybrid = next((p for p in possible_hybrid if p.exists()), None)
+
+        if not actual_base or not actual_hybrid:
+            raise FileNotFoundError(f"Model files not found! Checked: {possible_base}, cwd={Path.cwd()}, files={list(Path.cwd().glob('**/*.joblib'))}")
+
+        self.tfidf = joblib.load(actual_base)
+        self.hybrid_clf = joblib.load(actual_hybrid)
+        print("Predictor models loaded successfully from:", actual_hybrid)
 
     def predict(self, resume: str, job_description: str, include_expert_evaluation: bool = True) -> Dict[str, Any]:
         """

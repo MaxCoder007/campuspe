@@ -146,10 +146,10 @@ async def api_docs_redirect():
 @app.get("/", response_class=HTMLResponse)
 async def serve_index():
     """Serve the interactive web frontend at the root path."""
-    html_file = ROOT_DIR / "public" / "index.html"
-    if html_file.exists():
-        with open(html_file, "r", encoding="utf-8") as f:
-            return HTMLResponse(content=f.read(), status_code=200)
+    for html_file in [ROOT_DIR / "public" / "index.html", Path.cwd() / "public" / "index.html", Path("/var/task/public/index.html")]:
+        if html_file.exists():
+            with open(html_file, "r", encoding="utf-8") as f:
+                return HTMLResponse(content=f.read(), status_code=200)
     return HTMLResponse(
         content="<h1>CampusPe AI/ML API is Running</h1><p>Visit <a href='/docs'>/docs</a> for Swagger documentation.</p>",
         status_code=200
