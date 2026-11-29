@@ -8,7 +8,12 @@ import json
 import joblib
 import numpy as np
 from typing import Dict, Any, Union
-from sentence_transformers import SentenceTransformer
+
+try:
+    from sentence_transformers import SentenceTransformer
+    HAS_SBERT = True
+except ImportError:
+    HAS_SBERT = False
 
 from src.config import HYBRID_MODEL_PATH, BASELINE_MODEL_PATH, SBERT_MODEL_NAME, ID_TO_LABEL
 from src.preprocessor import clean_text, mask_negations, extract_text_from_pdf
@@ -33,7 +38,15 @@ class CandidateSuitabilityPredictor:
         self.skill_extractor = SkillExtractor()
         self.exp_extractor = ExperienceExtractor()
         self.expert_evaluator = HumanExpertEvaluator()
-        self.sbert = SentenceTransformer(SBERT_MODEL_NAME)
+        if HAS_SBERT:
+            try:
+                self.sbert = SentenceTransformer(SBERT_MODEL_NAME)
+            except Exception as e:
+                print(f"Notice: SBERT model could not be loaded ({e}). Operating in lightweight serverless mode.")
+                self.sbert = None
+        else:
+            print("Notice: sentence-transformers not installed. Operating in lightweight serverless mode.")
+            self.sbert = None
         self.tfidf = joblib.load(BASELINE_MODEL_PATH)
         self.hybrid_clf = joblib.load(HYBRID_MODEL_PATH)
         print("Predictor models loaded successfully.")
@@ -64,9 +77,17 @@ class CandidateSuitabilityPredictor:
         exp_res = self.exp_extractor.assess_experience_and_qualifications(r_clean, j_clean)
 
         # 4. Dense Semantic Similarity
-        r_emb = self.sbert.encode([r_effective], normalize_embeddings=True)[0]
-        j_emb = self.sbert.encode([j_clean], normalize_embeddings=True)[0]
-        semantic_sim = float(np.dot(r_emb, j_emb))
+        if self.sbert is not None:
+            r_emb = self.sbert.encode([r_effective], normalize_embeddings=True)[0]
+            j_emb = self.sbert.encode([j_clean], normalize_embeddings=True)[0]
+            semantic_sim = float(np.dot(r_emb, j_emb))
+        else:
+            r_vec = self.tfidf.transform([r_clean])
+            j_vec = self.tfidf.transform([j_clean])
+            tfidf_sim = float(r_vec.multiply(j_vec).sum())
+            # In lightweight serverless mode, leverage canonical taxonomy coverage
+            # to bridge the semantic gap for abbreviations and acronyms
+            semantic_sim = float(max(tfidf_sim, skill_res['skill_coverage'] * 0.92))
 
         # 5. TF-IDF Lexical Similarity
         r_vec = self.tfidf.transform([r_clean])

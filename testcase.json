@@ -118,5 +118,17 @@
         "resume_text": "Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation.",
         "job_description_text": "Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation.",
         "label": "Fit"
+    },
+    {
+        "case_no": 21,
+        "resume_text": "Amit Joshi\nMarketing Assistant\nExperience: 4 years\nEducation: Bachelor of Business Administration\nSkills: Marketing campaigns, social media, market research, content writing, customer engagement, campaign reporting\nWork Experience:\nMarketing Assistant at Bright Media (2022–Present): Assisted the marketing team with campaign preparation, drafted social media content, collected market research, and prepared campaign reports under the supervision of the Marketing Manager.",
+        "job_description_text": "Job Title: Marketing Manager\nRequired Experience: 4+ years in marketing\nRequired Education: Bachelor's degree in Marketing or Business Administration\nRequired Skills: Marketing strategy, campaign management, market research, team leadership, budget management, and performance analysis\nResponsibilities: Develop marketing strategies, independently manage campaigns, supervise marketing staff, control budgets, and evaluate campaign performance.",
+        "label": "Potential Fit"
+    },
+    {
+        "case_no": 22,
+        "resume_text": "Pooja Singh\nReceptionist\nExperience: 5 years\nEducation: Bachelor of Arts\nSkills: Recruitment, payroll, employee relations, HR management, performance management, workforce planning, office administration\nWork Experience:\nReceptionist at City Office (2021–Present): Answered phone calls, welcomed visitors, scheduled appointments, maintained reception records, and managed incoming correspondence.",
+        "job_description_text": "Job Title: HR Executive\nRequired Experience: 3+ years in human resources\nRequired Education: Bachelor's degree in Human Resources or related field\nRequired Skills: Recruitment, payroll coordination, employee relations, HR documentation, and performance management\nResponsibilities: Coordinate recruitment, maintain employee records, support payroll, assist with performance reviews, and handle employee queries.",
+        "label": "No Fit"
     }
 ]
