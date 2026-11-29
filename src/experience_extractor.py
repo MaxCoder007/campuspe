@@ -1,6 +1,5 @@
 """
 Experience and Qualification Extraction and Assessment Module.
-Fulfills Section 2.C and Section 3 of CampusPe Technical Assignment.
 """
 
 import re

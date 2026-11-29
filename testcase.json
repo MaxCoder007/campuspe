@@ -1,82 +1,122 @@
 [
     {
+        "case_no": 1,
         "resume_text": "Experienced Data Scientist with 3 years of experience in ML, DL, NLP, and CV. Skilled in Python, SQL, TF-IDF, CNN, RNN, and NLP techniques. Worked on predictive modeling, data preprocessing, feature engineering, and model evaluation. Familiar with AWS, Docker, and Git.",
         "job_description_text": "We are looking for a Data Scientist with experience in Machine Learning, Deep Learning, Natural Language Processing, and Computer Vision. The candidate should have strong skills in Python, Structured Query Language, Term Frequency-Inverse Document Frequency, Convolutional Neural Networks, and Recurrent Neural Networks. Responsibilities include predictive modeling, data preprocessing, feature engineering, and model evaluation. Experience with Amazon Web Services, Docker, and Git is preferred.",
         "label": "Good Fit"
     },
     {
+        "case_no": 2,
         "resume_text": "Software Developer with experience in Java, JS, HTML, CSS, REST APIs, DBMS, OOP, and DSA. Familiar with React, Node.js, MongoDB, and Git. Developed web applications and implemented API integrations.",
         "job_description_text": "We are seeking a Software Developer proficient in Java, JavaScript, HyperText Markup Language, Cascading Style Sheets, Representational State Transfer Application Programming Interfaces, Database Management Systems, Object-Oriented Programming, and Data Structures and Algorithms. Knowledge of React, Node.js, MongoDB, and Git is required. Experience developing web applications and implementing application programming interface integrations is desirable.",
         "label": "Good Fit"
     },
     {
+        "case_no": 3,
         "resume_text": "Data Analyst with 2 years of experience in SQL, Excel, BI, ETL, and EDA. Skilled in Power BI, Tableau, Python, and data visualization. Worked on dashboards, reporting, and business analysis.",
         "job_description_text": "We require a Data Analyst with experience in Structured Query Language, Microsoft Excel, Business Intelligence, Extract, Transform, and Load processes, and Exploratory Data Analysis. The candidate should be proficient in Power BI, Tableau, Python, and data visualization. Responsibilities include dashboard development, reporting, and business analysis.",
         "label": "Good Fit"
     },
     {
+        "case_no": 4,
         "resume_text": "Fresher with knowledge of Python, ML, DL, NLP, and SQL. Completed academic projects on sentiment analysis and image classification. Familiar with NumPy, Pandas, and Scikit-learn.",
         "job_description_text": "We are hiring an entry-level Machine Learning Engineer with knowledge of Python, Machine Learning, Deep Learning, Natural Language Processing, and Structured Query Language. The candidate should understand NumPy, Pandas, and Scikit-learn. Academic projects involving sentiment analysis and image classification are desirable.",
         "label": "Good Fit"
     },
     {
+        "case_no": 5,
         "resume_text": "Java Developer with 4 years of experience in Java, Spring, REST API, SQL, and Microservices. Skilled in backend development, unit testing, debugging, and Git. Limited experience with cloud technologies.",
         "job_description_text": "We are looking for a Java Developer with strong experience in Java, Spring Framework, Representational State Transfer Application Programming Interfaces, Structured Query Language, and Microservices Architecture. The candidate should have experience in backend development, unit testing, debugging, and Git. Knowledge of cloud computing platforms is mandatory.",
         "label": "Potential Fit"
     },
     {
+        "case_no": 6,
         "resume_text": "Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation.",
         "job_description_text": "We need a Digital Marketing Specialist with experience in Search Engine Optimization, Search Engine Marketing, Social Media Marketing, Customer Relationship Management, and Pay-Per-Click advertising. The candidate should know Google Analytics, content marketing, campaign management, and lead generation.",
         "label": "Good Fit"
     },
     {
+        "case_no": 7,
         "resume_text": "Mechanical Engineer with knowledge of CAD, CAM, FEA, CNC, and GD&T. Experienced in product design, manufacturing processes, and quality control.",
         "job_description_text": "We are seeking a Mechanical Engineer with knowledge of Computer-Aided Design, Computer-Aided Manufacturing, Finite Element Analysis, Computer Numerical Control, and Geometric Dimensioning and Tolerancing. Experience in product design, manufacturing processes, and quality control is required.",
         "label": "Good Fit"
     },
     {
+        "case_no": 8,
         "resume_text": "Candidate with skills in Python, SQL, ML, NLP, and AWS. Has 1 year of experience in data analysis and basic model development. No experience in production deployment or MLOps.",
         "job_description_text": "We require a Machine Learning Engineer with expertise in Python, Structured Query Language, Machine Learning, Natural Language Processing, and Amazon Web Services. The candidate must have at least 3 years of experience, production model deployment experience, and knowledge of Machine Learning Operations.",
         "label": "Potential Fit"
     },
     {
+        "case_no": 9,
         "resume_text": "Graphic Designer skilled in PS, AI, Figma, UI, UX, and prototyping. Created social media creatives, website layouts, and mobile application designs.",
         "job_description_text": "We are hiring a UI/UX Designer proficient in Adobe Photoshop, Adobe Illustrator, Figma, User Interface Design, User Experience Design, and prototyping. Responsibilities include creating social media creatives, website layouts, and mobile application designs.",
         "label": "Good Fit"
     },
     {
+        "case_no": 10,
         "resume_text": "Candidate with experience in C, C++, Java, and basic DSA. Familiar with programming fundamentals and academic coding projects. No experience in web development, databases, or cloud computing.",
         "job_description_text": "We are looking for a Full Stack Developer with strong skills in JavaScript, React, Node.js, Structured Query Language, Database Management Systems, and cloud computing. The candidate must have experience building full stack web applications and deploying them to cloud platforms.",
         "label": "No Fit"
     },
     {
+        "case_no": 11,
         "resume_text": "Mechanical Engineer with 4 years of experience in CAD, CAM, CNC, FEA, and GD&T. Skilled in AutoCAD, SolidWorks, product design, manufacturing processes, and quality control. Experienced in mechanical component design and production planning.",
         "job_description_text": "We are hiring a Senior Data Scientist with at least 5 years of experience in Machine Learning, Deep Learning, Natural Language Processing, and Computer Vision. The candidate must have strong expertise in Python, TensorFlow, PyTorch, Structured Query Language, and statistical modeling. Experience in developing and deploying machine learning models in production is mandatory. A Master's degree in Computer Science, Data Science, or a related field is required.",
         "label": "No Fit"
     },
     {
+        "case_no": 12,
         "resume_text": "Junior Data Scientist with 1 year of experience in Python, ML, DL, NLP, SQL, and TensorFlow. Skilled in data preprocessing, feature engineering, model training, and evaluation. Familiar with AWS and Docker. Holds a Bachelor's degree in Computer Science. Has worked on academic and internship projects involving sentiment analysis and predictive modeling. No experience in production-level ML deployment or team leadership.",
         "job_description_text": "We are seeking a Senior Machine Learning Engineer with at least 5 years of professional experience in Machine Learning, Deep Learning, Natural Language Processing, and Computer Vision. The candidate must have strong proficiency in Python, Structured Query Language, TensorFlow, and Amazon Web Services. Responsibilities include designing scalable machine learning architectures, deploying models into production, implementing Machine Learning Operations pipelines, mentoring junior engineers, and leading technical projects. A Master's degree in Computer Science or a related field is preferred.",
         "label": "Potential Fit"
     },
     {
+        "case_no": 13,
         "resume_text": "Data Analyst with 3 years of experience in business analytics and data-driven decision making. Developed automated data processing pipelines using Pandas and NumPy. Extracted and analyzed data from relational databases using complex joins and queries. Built predictive models to identify customer churn and forecast sales trends. Developed text-based sentiment analysis systems for customer feedback. Created interactive dashboards using Power BI and Tableau. Deployed analytical applications on Amazon cloud infrastructure. Worked on data cleaning, feature engineering, statistical analysis, model evaluation, and business reporting. Successfully improved customer retention analysis and reduced manual reporting time by 40%.",
         "job_description_text": "We are looking for a Data Scientist with 3 years of experience in Python, Structured Query Language, Machine Learning, Natural Language Processing, and Amazon Web Services. The candidate must have experience in data preprocessing, predictive modeling, feature engineering, statistical analysis, model evaluation, and cloud-based model deployment. Experience in customer churn prediction, sales forecasting, and sentiment analysis is highly desirable. A Bachelor's degree in Computer Science, Data Science, Statistics, or a related field is required.",
         "label": "Good Fit"
     },
     {
+        "case_no": 14,
         "resume_text": "   DATA SCIENTIST!!!  \n\nExperienced in PYTHON,   ML & DL.  \nWorked with NLP   (Natural Language Processing) and CV. \n3+ yrs exp. in data analysis, model-building, and   prediction. \nSkills:  pandas, NUMPY, scikit-learn!!!  \nDeveloped ML models for customer-churn prediction & sentiment-analysis.  \nExperience with AWS,   SQL, and data visualization.  ",
         "job_description_text": "We are hiring a Data Scientist with experience in Python, Machine Learning, Deep Learning, Natural Language Processing, and Computer Vision. The candidate should have 3 years of experience in data analysis, model building, and prediction. Required skills include Pandas, NumPy, and Scikit-learn. Experience developing machine learning models for customer churn prediction and sentiment analysis is required. Knowledge of Amazon Web Services, Structured Query Language, and data visualization is preferred.",
         "label": "Good Fit"
     },
     {
+        "case_no": 15,
         "resume_text": "Rahul Sharma | Data Scientist\nEmail: rahul.sharma.ds@gmail.com\nLinkedIn: https://www.linkedin.com/in/rahul-sharma-ds/\nGitHub: https://github.com/rahulsharma-ds\nPortfolio: https://rahulsharma.dev\n\nExperience: 4+ years in Data Science and Machine Learning.\nSkills: Python, ML, DL, NLP, SQL, Pandas, NumPy, Scikit-learn, TensorFlow.\n\nProjects:\n1. Customer Churn Prediction - Developed ML models using Python and Scikit-learn.\n2. Sentiment Analysis - Built NLP models for customer reviews.\n3. Sales Forecasting - Applied time-series analysis and statistical modeling.\n\nWorked with AWS, Docker, Git, and REST APIs.\nContact: rahul.sharma.ds@gmail.com | Website: www.rahulsharma.dev",
         "job_description_text": "We are hiring a Data Scientist with 3+ years of experience in Python, Machine Learning, Deep Learning, Natural Language Processing, and Structured Query Language. The candidate should have experience with Pandas, NumPy, Scikit-learn, and TensorFlow. Responsibilities include customer churn prediction, sentiment analysis, sales forecasting, and statistical modeling. Experience with Amazon Web Services, Docker, Git, and Representational State Transfer Application Programming Interfaces is preferred.",
         "label": "Good Fit"
     },
     {
+        "case_no": 16,
         "resume_text": "Priya Sharma\nHuman Resources Manager\n\nProfessional Summary:\nExperienced HR professional with 7 years of experience in recruitment, employee relations, payroll coordination, performance management, and HR operations.\n\nSkills:\nRecruitment, Talent Acquisition, Employee Engagement, Payroll Management, HR Policies, Performance Appraisal, Conflict Resolution, Training and Development, HRMS, Microsoft Excel, Communication, Leadership.\n\nWork Experience:\nHR Manager at ABC Services, 2019–2026\n- Managed recruitment and onboarding for employees across multiple departments.\n- Coordinated payroll, employee benefits, and attendance records.\n- Developed HR policies and ensured compliance with company procedures.\n- Conducted performance reviews and employee engagement activities.\n- Managed employee grievances and workplace conflict resolution.\n- Organized training programs and supported workforce planning.\n\nEducation:\nBachelor of Business Administration (BBA), Human Resources Management.",
         "job_description_text": "Job Title: Senior Mechanical Engineer\n\nJob Summary:\nWe are looking for a Senior Mechanical Engineer with strong experience in mechanical design, manufacturing processes, and engineering project management.\n\nMandatory Requirements:\n- Bachelor's or Master's degree in Mechanical Engineering.\n- Minimum 5 years of mechanical engineering experience.\n- Proficiency in AutoCAD, SolidWorks, and CATIA.\n- Experience with CAD modeling, mechanical component design, and engineering drawings.\n- Knowledge of thermodynamics, fluid mechanics, and material science.\n- Experience with product development, manufacturing, and quality control.\n- Ability to perform stress analysis and troubleshoot mechanical systems.\n\nResponsibilities:\n- Design and develop mechanical components and assemblies.\n- Create and review engineering drawings and 3D CAD models.\n- Conduct mechanical simulations and stress analysis.\n- Collaborate with manufacturing teams to improve production processes.\n- Ensure products meet engineering specifications and quality standards.",
         "label": "No Fit"
+    },
+    {
+        "case_no": 17,
+        "resume_text": "Priya Mehta\nHR Manager\nExperience: 6 years\nEducation: MBA in Human Resources\nSkills: Recruitment, employee relations, onboarding, performance management, HR policies, payroll coordination, conflict resolution, workforce planning\nWork Experience:\nHR Manager at ABC Services (2021–Present): Managed recruitment and onboarding, handled employee grievances, coordinated performance reviews, maintained HR policies, and supported workforce planning.\nHR Executive at ABC Services (2018–2021): Scheduled interviews, maintained employee records, supported payroll processing, and coordinated new employee orientation.",
+        "job_description_text": "Job Title: HR Manager\nRequired Experience: 5+ years in Human Resources\nRequired Education: MBA in Human Resources or related field\nRequired Skills: Recruitment, employee relations, onboarding, performance management, HR policies, payroll coordination, conflict resolution, and workforce planning\nResponsibilities: Manage recruitment and onboarding, resolve employee issues, coordinate performance reviews, maintain HR policies, and support workforce planning.",
+        "label": "Good Fit"
+    },
+    {
+        "case_no": 18,
+        "resume_text": "Arjun Nair\nAdministrative Coordinator\nExperience: 3 years\nEducation: Bachelor of Commerce\nSkills: Office administration, scheduling, record keeping, communication, document management, meeting coordination, basic reporting\nWork Experience:\nAdministrative Coordinator at Bright Solutions (2022–Present): Coordinated meetings, maintained office records, prepared reports, managed schedules, and supported daily administrative activities.\nOffice Assistant at Bright Solutions (2021–2022): Organized documents, handled correspondence, and assisted with office operations.",
+        "job_description_text": "Job Title: Office Administrator\nRequired Experience: 4+ years in office administration\nRequired Education: Bachelor's degree in Business Administration or a related field\nRequired Skills: Office administration, scheduling, record keeping, communication, document management, meeting coordination, and reporting\nResponsibilities: Manage daily office operations, coordinate meetings, maintain records, prepare reports, and support administrative processes.",
+        "label": "Potential Fit"
+    },
+    {
+        "case_no": 19,
+        "resume_text": "Karthik Rao\nRetail Sales Associate\nExperience: 5 years\nEducation: Bachelor of Arts in History\nSkills: Customer service, product display, cash handling, inventory assistance, store cleanliness, basic sales communication\nWork Experience:\nRetail Sales Associate at CityMart (2021–Present): Assisted customers, arranged product displays, handled cash payments, and maintained store cleanliness.\nStore Assistant at Fashion Corner (2019–2021): Replenished shelves, helped customers locate products, and supported daily store activities.",
+        "job_description_text": "Job Title: Senior Accountant\nRequired Experience: 5+ years in accounting\nRequired Education: Bachelor's degree in Accounting or Finance\nRequired Skills: Financial reporting, account reconciliation, bookkeeping, tax preparation, payroll accounting, and accounting software\nResponsibilities: Prepare financial statements, reconcile accounts, maintain financial records, process tax documents, and ensure accounting accuracy.",
+        "label": "No Fit"
+    },
+    {
+        "case_no": 20,
+        "resume_text": "Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation.",
+        "job_description_text": "Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation.",
+        "label": "Fit"
     }
 ]

@@ -1,12 +1,5 @@
 """
 Human Expert Evaluation Module (Human-in-the-Loop AI).
-Provides senior recruiter and engineering hiring manager evaluation alongside ML models:
-1. Career Stage & Seniority Triage (Intern / Fresher vs Junior vs Mid vs Senior)
-2. Project Depth & Execution Quality Scoring (Quantified metrics, live deployment, system design)
-3. Transferable Skills & Architectural Equivalencies
-4. Role-Specific Fit Breakdown across seniority tiers
-5. Targeted Technical Interview Questions
-6. Model-Human Divergence Analysis
 """
 
 import re
@@ -91,14 +84,25 @@ class HumanExpertEvaluator:
 
         exp_years = ml_result.get("experience_assessment", {}).get("candidate_experience_years", 0.0)
 
-        if is_student or exp_years < 1.0:
+        # Experienced indicators: do not default to student if title indicators exist
+        experienced_keywords = ["professional", "specialist", "lead"]
+        has_experienced_title = any(k in r_lower for k in experienced_keywords)
+
+        if is_student and not has_experienced_title:
             return "Student / Entry-Level Fresher"
-        elif exp_years < 3.0:
-            return "Junior Professional (1-2 yrs)"
-        elif exp_years < 5.0:
-            return "Mid-Level Professional (3-5 yrs)"
-        else:
+
+        if exp_years >= 5.0 or (("lead" in r_lower and "lead generation" not in r_lower) or "senior" in r_lower):
             return "Senior / Lead (5+ yrs)"
+        elif exp_years >= 3.0:
+            return "Mid-Level Professional (3-5 yrs)"
+        elif exp_years >= 1.0 or ("junior" in r_lower):
+            return "Junior Professional (1-2 yrs)"
+        elif has_experienced_title:
+            return "Mid-Level Professional (3-5 yrs)"
+        elif is_student or exp_years < 1.0:
+            return "Student / Entry-Level Fresher"
+        else:
+            return "Junior Professional (1-2 yrs)"
     def _assess_project_depth(self, r_lower: str) -> Dict[str, Any]:
         """Assess whether projects demonstrate genuine execution or shallow buzzwords."""
         evidence = []
@@ -221,8 +225,8 @@ class HumanExpertEvaluator:
 
         return {
             "intern_fresher_fit": intern_fit,
-            "junior_engineer_fit": junior_fit,
-            "mid_level_engineer_fit": mid_fit,
+            "junior_track_fit": junior_fit,
+            "mid_track_fit": mid_fit,
             "senior_lead_fit": senior_fit
         }
 
@@ -232,10 +236,11 @@ class HumanExpertEvaluator:
                                        project_depth: Dict[str, Any], transferable: List[str],
                                        ml_result: Dict[str, Any]) -> str:
         """Construct the recruiter hiring recommendation narrative."""
+        rec = "High priority for interview in aligned junior or internship track." if ("Student" in career_stage or "Junior" in career_stage) else "Recommended for technical interview in aligned professional track."
         return (
             f"Candidate is classified by Human Expert Evaluation as '{expert_suitability}' (Expert Score: {expert_score:.1f}/100, vs ML Model: {ml_score:.1f}/100). "
             f"Profile represents a '{career_stage}' with '{project_depth['rating']}'. "
             f"Key technical strengths: {', '.join(ml_result.get('matched_skills', [])[:5])}. "
             f"{'Transferable skills identified: ' + '; '.join(transferable) if transferable else 'Core requirements directly verified.'} "
-            f"Recommendation: High priority for technical interview if hiring for internship or junior engineer track."
+            f"Recommendation: {rec}"
         )

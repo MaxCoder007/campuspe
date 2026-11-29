@@ -1,11 +1,3 @@
-"""
-Exploratory Data Analysis (EDA) for CampusPe Candidate-Job Matching.
-Fulfills Section 2.B requirements:
-- Computes statistical properties and text metrics.
-- Generates 5 visualization figures saved in eda_results/.
-- Saves statistical summary to eda_results/eda_summary.json.
-"""
-
 import os
 import json
 from pathlib import Path

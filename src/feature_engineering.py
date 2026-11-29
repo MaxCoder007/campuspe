@@ -1,7 +1,5 @@
 """
 Feature Engineering Pipeline for Candidate-Job Suitability Assessment.
-Transforms raw Resume and Job Description pairs into rich multi-modal feature vectors.
-Fulfills Section 2.C and prevents data leakage by strict transformer/scaler isolation.
 """
 
 import numpy as np

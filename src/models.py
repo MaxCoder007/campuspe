@@ -1,10 +1,5 @@
 """
 Model architectures for Candidate-Job Suitability Assessment.
-Fulfills Section 2.D of CampusPe Technical Assignment:
-1. Baseline: TF-IDF Lexical + Heuristic Scorer
-2. Classical ML: HistGradientBoosting / Random Forest on Engineered Features
-3. Modern Semantic NLP: Dense Sentence-Transformers Bi-Encoder
-4. Hybrid Stacking Ensemble: Fused Contextual & Structured Meta-Model (Winning Production Model)
 """
 
 import numpy as np

@@ -1,12 +1,3 @@
-"""
-Comprehensive Model Evaluation & Error Analysis.
-Fulfills Section 2.E requirements:
-- Detailed metrics beyond accuracy (Confusion Matrix, ROC-AUC, Classification Report).
-- Feature importance analysis.
-- Generalization gap & overfitting analysis.
-- 5 Challenging case studies with root-cause breakdown and improvements.
-"""
-
 import sys
 import json
 from pathlib import Path

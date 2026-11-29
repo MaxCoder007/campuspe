@@ -1,6 +1,6 @@
 """
-CampusPe AI/ML Candidate-Job Suitability Interactive Application.
-Fulfills SecHuman Expert Evaluation
+Suitability Interactive Application.
+
 - Job description entry
 - Real-time prediction display:
   * Matching score (0-100)
@@ -297,8 +297,8 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
                     st.markdown("#### Seniority-Tier Fit Matrix")
                     fit_m = expert.get("seniority_fit_matrix", {})
                     st.write(f"- **Intern / Fresher Track:** {fit_m.get('intern_fresher_fit', 'N/A')}")
-                    st.write(f"- **Junior Engineer (1-2 yrs):** {fit_m.get('junior_engineer_fit', 'N/A')}")
-                    st.write(f"- **Mid-Level Engineer (3-5 yrs):** {fit_m.get('mid_level_engineer_fit', 'N/A')}")
+                    st.write(f"- **Junior Track (1-2 yrs):** {fit_m.get('junior_track_fit', fit_m.get('junior_engineer_fit', 'N/A'))}")
+                    st.write(f"- **Mid-Level Track (3-5 yrs):** {fit_m.get('mid_track_fit', fit_m.get('mid_level_engineer_fit', 'N/A'))}")
                     st.write(f"- **Senior Lead (5+ yrs):** {fit_m.get('senior_lead_fit', 'N/A')}")
 
                 with h_col2:

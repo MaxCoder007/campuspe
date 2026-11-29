@@ -1,11 +1,3 @@
-"""
-Model Training, Validation, and Benchmarking Pipeline.
-Fulfills Section 2.D and 2.E requirements:
-- Trains and benchmarks 4 candidate models (Baseline, Semantic NLP, Classical ML, Hybrid Ensemble).
-- Evaluates with 5-Fold Stratified Cross-Validation.
-- Saves trained model artifacts and experiment_log.json.
-"""
-
 import sys
 import json
 import time

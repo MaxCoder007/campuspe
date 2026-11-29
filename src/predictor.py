@@ -1,11 +1,5 @@
 """
 Production Inference Engine for Candidate-Job Suitability Assessment.
-Fulfills Section 3 of CampusPe Technical Assignment:
-- Callable Python function: predict(resume, job_description) -> dict
-- Fully JSON-serializable output
-- Computes Matching score (0-100), Suitability, Matched Skills, Missing Mandatory Requirements,
-  Experience Assessment, Qualification Assessment, and Prediction Explanation.
-- Distinguishes missing information from confirmed mismatches.
 """
 
 import os

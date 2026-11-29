@@ -1,6 +1,5 @@
 """
 Comprehensive Skill Taxonomy, Synonym Resolution, and Requirement Extraction.
-Fulfills Section 2.C, Section 3, and Section 4 (handling unseen skills & synonyms).
 """
 
 import re
@@ -73,7 +72,27 @@ CANONICAL_SKILL_MAP = {
     "data visualization": ["data visualization", "tableau", "power bi", "powerbi", "matplotlib", "seaborn"],
     "excel": ["excel", "advanced excel", "vlookup", "pivot tables"],
     "communication": ["communication skills", "verbal communication", "written communication", "presentation skills"],
-    "problem solving": ["problem solving", "analytical thinking", "critical thinking"]
+    "problem solving": ["problem solving", "analytical thinking", "critical thinking"],
+    "management consulting": ["management consulting", "strategy consulting"],
+    "market research": ["market research", "competitive analysis"],
+    "financial modeling": ["financial modeling", "valuation", "dcg", "mergers & acquisitions", "m&a"],
+    "market analysis": ["market analysis", "industry analysis", "trend analysis"],
+    "business strategy": ["business strategy", "corporate strategy", "growth strategy"],
+    "project management": ["project management", "pmp", "agile", "scrum", "kanban"],
+    "stakeholder management": ["stakeholder management", "client relationship management", "cross-functional collaboration"],
+    "strategic planning": ["strategic planning", "business planning", "corporate strategy"],
+    "communication": ["communication", "written communication", "verbal communication", "presentation skills", "interpersonal skills"],
+    "leadership": ["leadership", "team leadership", "team management", "people management", "mentorship", "coaching"],
+    "teamwork": ["teamwork", "collaboration", "team player", "cross-functional collaboration"],
+    "problem solving": ["problem solving", "analytical thinking", "critical thinking", "decision making"],
+    "analytical skills": ["analytical skills", "analytical thinking", "data analysis", "quantitative analysis", "statistical analysis"],
+    "creativity": ["creativity", "innovative thinking", "creative problem solving", "design thinking"],
+    "digital marketing": ["digital marketing", "marketing", "content marketing", "campaign management", "lead generation"],
+    "seo": ["seo", "search engine optimization"],
+    "sem/ppc": ["sem", "ppc", "pay-per-click", "search engine marketing"],
+    "smm": ["smm", "social media marketing"],
+    "crm": ["crm", "customer relationship management", "hubspot", "salesforce"],
+    "web analytics": ["google analytics", "ga4", "web analytics"]
 }
 
 # Invert alias dictionary for O(1) canonical lookup
