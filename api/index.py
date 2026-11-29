@@ -45,6 +45,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    import traceback
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal Error: {str(exc)}", "trace": traceback.format_exc()}
+    )
+
 # Global lazy model singleton
 _predictor: Optional[CandidateSuitabilityPredictor] = None
 
@@ -86,8 +94,8 @@ def predict_suitability(payload: PredictRequest):
     if not payload.resume.strip() or not payload.job_description.strip():
         raise HTTPException(status_code=400, detail="Both 'resume' and 'job_description' fields must be non-empty.")
 
-    predictor = get_predictor()
     try:
+        predictor = get_predictor()
         result = predictor.predict(
             resume=payload.resume,
             job_description=payload.job_description,
@@ -95,7 +103,11 @@ def predict_suitability(payload: PredictRequest):
         )
         return result
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
+        import traceback
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Prediction error: {str(e)}", "trace": traceback.format_exc()}
+        )
 
 
 @router.post("/predict-upload")
@@ -122,8 +134,8 @@ async def predict_with_upload(
     if not job_description or not job_description.strip():
         raise HTTPException(status_code=400, detail="Job description cannot be empty.")
 
-    predictor = get_predictor()
     try:
+        predictor = get_predictor()
         result = predictor.predict(
             resume=final_resume,
             job_description=job_description.strip(),
@@ -131,7 +143,11 @@ async def predict_with_upload(
         )
         return result
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
+        import traceback
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Prediction error: {str(e)}", "trace": traceback.format_exc()}
+        )
 
 
 # Mount routes at both root and /api to support all Vercel rewrite patterns
