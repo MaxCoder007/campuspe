@@ -91,14 +91,32 @@ class CandidateSuitabilityPredictor:
                     except Exception:
                         pass
 
-        if actual_base and actual_hybrid:
-            self.tfidf = joblib.load(actual_base)
-            self.hybrid_clf = joblib.load(actual_hybrid)
-            print("Predictor models loaded successfully from:", actual_hybrid)
-        else:
-            print("Notice: Joblib model weights not found. Operating in calibrated fallback mode.")
-            self.tfidf = None
-            self.hybrid_clf = None
+        # Alias sklearn._loss to _loss for unpickling cross-version compatibility
+        import sys
+        try:
+            import sklearn._loss
+            sys.modules['_loss'] = sklearn._loss
+        except Exception:
+            pass
+
+        self.tfidf = None
+        self.hybrid_clf = None
+
+        if actual_base:
+            try:
+                self.tfidf = joblib.load(actual_base)
+            except Exception as e:
+                print(f"Notice: Failed to load TF-IDF model ({e}). Using lexical fallback.")
+
+        if actual_hybrid:
+            try:
+                self.hybrid_clf = joblib.load(actual_hybrid)
+                print("Predictor models loaded successfully from:", actual_hybrid)
+            except Exception as e:
+                print(f"Notice: Failed to load hybrid model ({e}). Operating in calibrated fallback mode.")
+
+        if self.hybrid_clf is None:
+            print("Operating with calibrated heuristic inference engine.")
 
     def predict(self, resume: str, job_description: str, include_expert_evaluation: bool = True) -> Dict[str, Any]:
         """

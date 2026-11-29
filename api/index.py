@@ -73,13 +73,15 @@ class PredictRequest(BaseModel):
 router = APIRouter()
 
 @router.get("/health")
-def health_check():
+def health_check(request: Request = None):
     """Health check endpoint for Vercel deployment verification."""
+    headers_dict = dict(request.headers) if request else {}
     return {
         "status": "healthy",
         "service": "CampusPe Candidate-Job Suitability Engine",
         "version": "1.0.0",
-        "environment": "serverless" if os.environ.get("VERCEL") else "local"
+        "environment": "serverless" if os.environ.get("VERCEL") else "local",
+        "headers": {k: v for k, v in headers_dict.items() if "auth" not in k.lower() and "cookie" not in k.lower()}
     }
 
 
@@ -166,12 +168,22 @@ async def vercel_path_rewrite_middleware(request: Request, call_next):
     return await call_next(request)
 
 @app.post("/api/index.py", include_in_schema=False)
-def vercel_entrypoint_predict(payload: PredictRequest):
-    return predict_suitability(payload)
+async def vercel_entrypoint_dispatch(request: Request):
+    content_type = request.headers.get("content-type", "")
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        file = form.get("file")
+        resume_text = form.get("resume_text")
+        job_description = form.get("job_description")
+        return await predict_with_upload(file=file, resume_text=resume_text, job_description=job_description)
+    else:
+        body = await request.json()
+        payload = PredictRequest(**body)
+        return predict_suitability(payload)
 
 @app.get("/api/index.py", include_in_schema=False)
-def vercel_entrypoint_health():
-    return health_check()
+def vercel_entrypoint_health(request: Request = None):
+    return health_check(request)
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
