@@ -19,16 +19,16 @@ CANONICAL_SKILL_MAP = {
     "golang": ["golang", "go language"],
     "ruby": ["ruby", "ruby on rails"],
     "php": ["php", "laravel"],
-    "sql": ["sql", "structured query language", "tsql", "plsql"],
+    "sql": ["sql", "structured query language", "tsql", "plsql", "relational database", "relational databases"],
     "r": ["r language", "r programming"],
     "scala": ["scala"],
     "rust": ["rust"],
     "html/css": ["html", "html5", "css", "css3", "sass", "bootstrap", "tailwind"],
 
     # AI / ML / Data Science
-    "machine learning": ["machine learning", "ml", "statistical learning"],
+    "machine learning": ["machine learning", "ml", "statistical learning", "predictive modeling", "predictive models"],
     "deep learning": ["deep learning", "dl", "neural networks", "ann", "cnn", "rnn", "lstm"],
-    "nlp": ["natural language processing", "nlp", "llm", "large language models", "transformers", "bert", "gpt", "text mining"],
+    "nlp": ["natural language processing", "nlp", "llm", "large language models", "transformers", "bert", "gpt", "text mining", "sentiment analysis"],
     "computer vision": ["computer vision", "cv", "object detection", "image segmentation", "opencv", "yolo"],
     "pytorch": ["pytorch", "torch"],
     "tensorflow": ["tensorflow", "tf", "keras"],
@@ -37,12 +37,12 @@ CANONICAL_SKILL_MAP = {
     "numpy": ["numpy"],
     "data engineering": ["data engineering", "etl", "data pipeline", "airflow", "spark", "hadoop", "kafka"],
     "big data": ["big data", "hadoop", "spark", "pyspark", "databricks"],
-    "mlops": ["mlops", "mlflow", "kubeflow", "model deployment", "model monitoring"],
+    "mlops": ["mlops", "mlflow", "kubeflow", "model deployment", "model monitoring", "cloud-based model deployment", "deployed analytical applications", "deploying models"],
     "generative ai": ["generative ai", "genai", "prompt engineering", "langchain", "rag"],
 
     # Cloud & DevOps
     "cloud computing": ["cloud computing", "cloud platforms", "cloud technologies", "cloud"],
-    "aws": ["aws", "amazon web services", "ec2", "s3", "lambda", "sagemaker"],
+    "aws": ["aws", "amazon web services", "ec2", "s3", "lambda", "sagemaker", "amazon cloud"],
     "azure": ["azure", "microsoft azure", "azure devops"],
     "gcp": ["gcp", "google cloud", "google cloud platform", "bigquery"],
     "docker": ["docker", "containerization"],
@@ -105,6 +105,14 @@ class SkillExtractor:
             if re.search(pattern, text_lower):
                 found_skills.add(canonical)
 
+        # Implicit parent skill inferences
+        if any(s in found_skills for s in ["pandas", "numpy", "scikit-learn", "pytorch", "tensorflow", "fastapi", "flask", "django"]):
+            found_skills.add("python")
+        if any(s in found_skills for s in ["react", "node.js", "angular"]):
+            found_skills.add("javascript")
+        if any(s in found_skills for s in ["pytorch", "tensorflow", "keras", "yolo"]):
+            found_skills.add("deep learning")
+
         return found_skills
 
     def match_skills(self, resume_text: str, jd_text: str) -> Dict[str, Any]:
@@ -122,6 +130,13 @@ class SkillExtractor:
         matched = sorted(list(r_skills & j_skills))
         missing = sorted(list(j_skills - r_skills))
 
+        # Identify preferred / optional skills mentioned with 'preferred', 'nice to have', 'plus'
+        pref_pattern = r'([^\.\n;]+(?:is preferred|are preferred|preferred|nice to have|plus))'
+        pref_matches = re.findall(pref_pattern, jd_text.lower())
+        preferred_jd_skills = set()
+        for pm in pref_matches:
+            preferred_jd_skills.update(self.extract_skills(pm))
+
         # Check for mandatory sections in JD (e.g. 'Must have', 'Required', 'Mandatory')
         mandatory_pattern = r'(?:must\s+have|required\s+skills|mandatory|minimum\s+qualifications)([\s\S]*?)(?:nice\s+to\s+have|preferred|plus|responsibilities|$)'
         match = re.search(mandatory_pattern, jd_text.lower())
@@ -131,8 +146,13 @@ class SkillExtractor:
             mandatory_text = match.group(1)
             mandatory_jd_skills = self.extract_skills(mandatory_text)
 
-        # Confirm missing mandatory skills
-        missing_mandatory = sorted(list((mandatory_jd_skills & set(missing)) if mandatory_jd_skills else set(missing[:3])))
+        # Confirm missing mandatory skills (filter out any that are explicitly preferred)
+        if mandatory_jd_skills:
+            missing_mandatory = sorted(list(mandatory_jd_skills & set(missing)))
+        else:
+            missing_non_pref = [s for s in missing if s not in preferred_jd_skills]
+            missing_mandatory = sorted(list(set(missing_non_pref[:3])))
+
         missing_optional = sorted(list(set(missing) - set(missing_mandatory)))
 
         total_jd_count = len(j_skills)

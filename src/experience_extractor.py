@@ -46,11 +46,12 @@ class ExperienceExtractor:
         text_lower = text.lower()
         years_found = []
 
-        # Pattern 1: Explicit years of experience (e.g. '5+ years of experience', '6 yrs')
+        # Pattern 1: Explicit years of experience (e.g. '5+ years of experience', '6 yrs', '3+ yrs exp.')
         exp_patterns = [
-            r'(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)(?:\s+of)?(?:\s+(?:relevant|professional|hands-on|industry))?\s*experience',
-            r'experience\s*(?:of|:)?\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)',
-            r'(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+in\s+[a-zA-Z]+'
+            r'(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)(?:\s+of)?(?:\s+(?:relevant|professional|hands-on|industry))?\s*(?:experience|exp\.?)',
+            r'(?:experience|exp\.?)\s*(?:of|:)?\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)',
+            r'(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+in\s+[a-zA-Z]+',
+            r'(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:exp\.?|experience)'
         ]
 
         for p in exp_patterns:

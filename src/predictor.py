@@ -153,6 +153,9 @@ class CandidateSuitabilityPredictor:
                 suitability = 'Unsuitable'
             else:
                 suitability = 'Partially Suitable'
+        # Alignment with ML Model when no mandatory skills are missing and high overall suitability
+        elif pred_class_id == 2 and matching_score >= 60.0:
+            suitability = 'Suitable'
         # Standard score band mapping
         elif matching_score >= 65.0:
             suitability = 'Suitable'
