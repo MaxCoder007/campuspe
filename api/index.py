@@ -19,9 +19,9 @@ os.environ.setdefault("HF_HOME", "/tmp/huggingface")
 os.environ.setdefault("TRANSFORMERS_CACHE", "/tmp/transformers")
 os.environ.setdefault("TORCH_HOME", "/tmp/torch")
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
+from fastapi import FastAPI, APIRouter, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from src.predictor import CandidateSuitabilityPredictor
@@ -30,7 +30,10 @@ from src.preprocessor import extract_text_from_pdf
 app = FastAPI(
     title="CampusPe AI/ML Candidate-Job Suitability API",
     description="Intelligent candidate-job matching engine with ML ensemble, calibrated probabilities, and human expert evaluation.",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json"
 )
 
 # Enable CORS for browser frontends and external callers
@@ -58,7 +61,10 @@ class PredictRequest(BaseModel):
     include_expert_evaluation: bool = Field(True, description="Whether to include Human-in-the-Loop recruiter evaluation")
 
 
-@app.get("/api/health")
+# Define API endpoints on a reusable router
+router = APIRouter()
+
+@router.get("/health")
 def health_check():
     """Health check endpoint for Vercel deployment verification."""
     return {
@@ -69,7 +75,7 @@ def health_check():
     }
 
 
-@app.post("/api/predict")
+@router.post("/predict")
 def predict_suitability(payload: PredictRequest):
     """
     Evaluate candidate suitability from JSON text payload.
@@ -92,7 +98,7 @@ def predict_suitability(payload: PredictRequest):
         raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
 
 
-@app.post("/api/predict-upload")
+@router.post("/predict-upload")
 async def predict_with_upload(
     file: Optional[UploadFile] = File(None),
     resume_text: Optional[str] = Form(None),
@@ -128,6 +134,15 @@ async def predict_with_upload(
         raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
 
 
+# Mount routes at both root and /api to support all Vercel rewrite patterns
+app.include_router(router)
+app.include_router(router, prefix="/api")
+
+@app.get("/api/docs", include_in_schema=False)
+async def api_docs_redirect():
+    return RedirectResponse(url="/docs")
+
+
 @app.get("/", response_class=HTMLResponse)
 async def serve_index():
     """Serve the interactive web frontend at the root path."""
@@ -136,6 +151,6 @@ async def serve_index():
         with open(html_file, "r", encoding="utf-8") as f:
             return HTMLResponse(content=f.read(), status_code=200)
     return HTMLResponse(
-        content="<h1>CampusPe AI/ML API is Running</h1><p>Visit <a href='/api/docs'>/api/docs</a> for Swagger documentation.</p>",
+        content="<h1>CampusPe AI/ML API is Running</h1><p>Visit <a href='/docs'>/docs</a> for Swagger documentation.</p>",
         status_code=200
     )
