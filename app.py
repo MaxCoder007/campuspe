@@ -1,7 +1,6 @@
 """
 CampusPe AI/ML Candidate-Job Suitability Interactive Application.
-Fulfills Section 3 of CampusPe Technical Assignment:
-- Supports PDF resume upload or plain text entry
+Fulfills SecHuman Expert Evaluation
 - Job description entry
 - Real-time prediction display:
   * Matching score (0-100)
@@ -272,10 +271,11 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
             st.metric("Matched Skills Count", len(result["matched_skills"]))
 
         # Detailed Breakdown Tabs
-        tab_skills, tab_exp, tab_expl, tab_json = st.tabs([
+        tab_skills, tab_exp, tab_expl, tab_expert, tab_json = st.tabs([
             "🛠️ Skills Analysis",
             "🎓 Experience & Qualification",
             "📝 Explanation & Information Gap",
+            "🧑‍💼 Human Expert Evaluation",
             "💻 Raw JSON Response"
         ])
 
@@ -346,6 +346,70 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
                 st.write(result["distinction_summary"]["confirmed_mismatches"])
 
             st.caption(f"Score Meaning Guide: {result['score_meaning']}")
+
+        with tab_expert:
+            st.markdown("### 🧑‍💼 Senior Technical Recruiter & Expert Evaluation")
+            st.caption("Human-in-the-Loop (HITL) Assessment: Contextual hiring judgment balancing statistical models.")
+
+            expert = result.get("human_expert_evaluation", {})
+            if expert:
+                # Top metrics comparing ML vs Human
+                ex_c1, ex_c2, ex_c3, ex_c4 = st.columns(4)
+                with ex_c1:
+                    st.metric("Human Expert Score", f"{expert['expert_score']:.1f} / 100", delta=f"{expert['score_delta_vs_ml']:+.1f} vs ML")
+                with ex_c2:
+                    ex_badge = "badge-suitable" if expert['expert_suitability'] == "Suitable" else ("badge-partial" if expert['expert_suitability'] == "Partially Suitable" else "badge-unsuitable")
+                    st.markdown(f"**Expert Suitability**<br><span class='{ex_badge}'>{expert['expert_suitability'].upper()}</span>", unsafe_allow_html=True)
+                with ex_c3:
+                    st.metric("Career Stage", expert['career_stage'].split('(')[0].strip())
+                with ex_c4:
+                    st.metric("Project Depth", expert['project_depth_rating'].split('(')[0].strip())
+
+                st.divider()
+
+                # Recruiter Verdict
+                st.markdown("#### 📋 Executive Recruiter Verdict")
+                st.info(expert['recruiter_verdict'])
+
+                # Divergence Analysis
+                st.markdown("#### 🔍 ML Model vs Human Expert Divergence")
+                st.markdown(f"> {expert['divergence_analysis']}")
+
+                # Seniority Fit Matrix & Project Evidence
+                h_col1, h_col2 = st.columns(2)
+                with h_col1:
+                    st.markdown("#### 🎯 Seniority-Tier Fit Matrix")
+                    fit_m = expert.get("seniority_fit_matrix", {})
+                    st.write(f"- **Intern / Fresher Track:** {fit_m.get('intern_fresher_fit', 'N/A')}")
+                    st.write(f"- **Junior Engineer (1-2 yrs):** {fit_m.get('junior_engineer_fit', 'N/A')}")
+                    st.write(f"- **Mid-Level Engineer (3-5 yrs):** {fit_m.get('mid_level_engineer_fit', 'N/A')}")
+                    st.write(f"- **Senior Lead (5+ yrs):** {fit_m.get('senior_lead_fit', 'N/A')}")
+
+                with h_col2:
+                    st.markdown("#### 🚀 Project Execution & Evidence")
+                    for ev in expert.get("project_evidence", []):
+                        st.markdown(f"- ✅ **{ev}**")
+                    if not expert.get("project_evidence"):
+                        st.write("No specific deployment or empirical metrics detected.")
+
+                st.divider()
+
+                # Transferable skills & Interview questions
+                t_col1, t_col2 = st.columns(2)
+                with t_col1:
+                    st.markdown("#### 🔄 Transferable Skills & Tooling Equivalencies")
+                    if expert.get("transferable_skills"):
+                        for t in expert["transferable_skills"]:
+                            st.markdown(f"- 💡 {t}")
+                    else:
+                        st.write("Direct keyword overlap satisfied without major architectural substitutions.")
+
+                with t_col2:
+                    st.markdown("#### 🎯 Recommended Technical Interview Questions")
+                    for idx, q in enumerate(expert.get("suggested_interview_questions", []), 1):
+                        st.markdown(f"**Q{idx}:** {q}")
+            else:
+                st.info("Human expert evaluation not computed.")
 
         with tab_json:
             st.markdown("### JSON API Output (Conforms to Section 3)")

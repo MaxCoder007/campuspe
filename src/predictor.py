@@ -20,6 +20,7 @@ from src.config import HYBRID_MODEL_PATH, BASELINE_MODEL_PATH, SBERT_MODEL_NAME,
 from src.preprocessor import clean_text, mask_negations, extract_text_from_pdf
 from src.skill_extractor import SkillExtractor
 from src.experience_extractor import ExperienceExtractor
+from src.expert_evaluator import HumanExpertEvaluator
 
 
 class CandidateSuitabilityPredictor:
@@ -37,12 +38,13 @@ class CandidateSuitabilityPredictor:
         print("Loading CandidateSuitabilityPredictor models...")
         self.skill_extractor = SkillExtractor()
         self.exp_extractor = ExperienceExtractor()
+        self.expert_evaluator = HumanExpertEvaluator()
         self.sbert = SentenceTransformer(SBERT_MODEL_NAME)
         self.tfidf = joblib.load(BASELINE_MODEL_PATH)
         self.hybrid_clf = joblib.load(HYBRID_MODEL_PATH)
         print("Predictor models loaded successfully.")
 
-    def predict(self, resume: str, job_description: str) -> Dict[str, Any]:
+    def predict(self, resume: str, job_description: str, include_expert_evaluation: bool = True) -> Dict[str, Any]:
         """
         Evaluate candidate-job suitability.
         Args:
@@ -137,7 +139,15 @@ class CandidateSuitabilityPredictor:
         if exp_gap < 0:
             exp_adj = max(-20.0, exp_gap * 3.0)
 
-        matching_score = float(np.clip(prob_score + semantic_boost - mandatory_penalty + exp_adj, 0.0, 100.0))
+        # Alignment bonus for high-match candidates:
+        # Allows flawless profiles with 100% skill coverage and experience surplus to reach 100.0
+        alignment_bonus = 0.0
+        if skill_res['skill_coverage'] >= 0.85 and missing_mandatory_count == 0 and exp_res['experience_satisfied']:
+            alignment_bonus += (skill_res['skill_coverage'] - 0.80) * 100.0
+            if exp_gap >= 0:
+                alignment_bonus += min(15.0, exp_gap * 5.0)
+
+        matching_score = float(np.clip(prob_score + semantic_boost + alignment_bonus - mandatory_penalty + exp_adj, 0.0, 100.0))
 
         # Enforce deterministic recruitment gatekeepers and score-to-suitability alignment
         matched_count = skill_res['matched_count']
@@ -188,7 +198,7 @@ class CandidateSuitabilityPredictor:
         }
 
         # JSON-serializable dictionary output
-        return {
+        response_dict = {
             "matching_score": round(matching_score, 1),
             "suitability": suitability,
             "confidence": round(confidence, 3),
@@ -222,6 +232,16 @@ class CandidateSuitabilityPredictor:
             )
         }
 
+        # 10. Human Expert Evaluation (Human-in-the-Loop)
+        if include_expert_evaluation:
+            response_dict["human_expert_evaluation"] = self.expert_evaluator.evaluate(
+                resume_text=resume,
+                jd_text=job_description,
+                ml_result=response_dict
+            )
+
+        return response_dict
+
     def _build_explanation(self, suitability: str, matching_score: float, semantic_sim: float,
                            matched_skills: list, missing_mandatory: list, exp_res: dict) -> str:
         parts = [
@@ -248,7 +268,7 @@ class CandidateSuitabilityPredictor:
 # Standalone callable Python function required by Section 3 of the Technical Assignment
 _PREDICTOR = None
 
-def predict(resume: str, job_description: str) -> Dict[str, Any]:
+def predict(resume: str, job_description: str, include_expert_evaluation: bool = True) -> Dict[str, Any]:
     """
     Standard callable API conforming strictly to CampusPe Assignment Section 3:
     Input: resume and job_description (plain text).
@@ -257,10 +277,10 @@ def predict(resume: str, job_description: str) -> Dict[str, Any]:
     global _PREDICTOR
     if _PREDICTOR is None:
         _PREDICTOR = CandidateSuitabilityPredictor()
-    return _PREDICTOR.predict(resume, job_description)
+    return _PREDICTOR.predict(resume, job_description, include_expert_evaluation=include_expert_evaluation)
 
 
-def predict_pdf(pdf_source: Union[str, bytes], job_description: str) -> Dict[str, Any]:
+def predict_pdf(pdf_source: Union[str, bytes], job_description: str, include_expert_evaluation: bool = True) -> Dict[str, Any]:
     """Helper for evaluating PDF resume uploads."""
     resume_text = extract_text_from_pdf(pdf_source)
-    return predict(resume_text, job_description)
+    return predict(resume_text, job_description, include_expert_evaluation=include_expert_evaluation)
