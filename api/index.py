@@ -21,7 +21,7 @@ os.environ.setdefault("TORCH_HOME", "/tmp/torch")
 
 from fastapi import FastAPI, APIRouter, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 from src.predictor import CandidateSuitabilityPredictor
@@ -137,6 +137,29 @@ async def predict_with_upload(
 # Mount routes at both root and /api to support all Vercel rewrite patterns
 app.include_router(router)
 app.include_router(router, prefix="/api")
+
+@app.middleware("http")
+async def vercel_path_rewrite_middleware(request: Request, call_next):
+    """
+    Recover the original requested path when Vercel CLI 66+ rewrites the destination to /api/index.py.
+    """
+    if request.url.path in ("/api/index.py", "/api/index"):
+        matched = request.headers.get("x-matched-path")
+        if matched and matched not in ("/api/index.py", "/api/index"):
+            request.scope["path"] = matched
+    return await call_next(request)
+
+@app.post("/api/index.py", include_in_schema=False)
+def vercel_entrypoint_predict(payload: PredictRequest):
+    return predict_suitability(payload)
+
+@app.get("/api/index.py", include_in_schema=False)
+def vercel_entrypoint_health():
+    return health_check()
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return Response(content=b"", media_type="image/x-icon", status_code=204)
 
 @app.get("/api/docs", include_in_schema=False)
 async def api_docs_redirect():

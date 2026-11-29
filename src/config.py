@@ -11,6 +11,9 @@ DATA_DIR = BASE_DIR / "data"
 
 # Robust MODELS_DIR discovery for local, container, and Vercel serverless environments
 candidate_model_dirs = [
+    BASE_DIR / "api" / "models",
+    Path.cwd() / "api" / "models",
+    Path("/var/task/api/models"),
     BASE_DIR / "models",
     Path.cwd() / "models",
     Path("/var/task/models")
