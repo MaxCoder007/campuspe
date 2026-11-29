@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusPe AI/ML | Candidate-Job Suitability Evaluator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-rose-500 selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-500/20">
+          <i class="fa-solid fa-bullseye text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            CampusPe AI/ML
+            <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium">Production Engine</span>
+          </h1>
+          <p class="text-xs text-slate-400">Candidate-Job Suitability Evaluation Platform</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <a href="/api/docs" target="_blank" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-book-open"></i> Swagger API Docs
+        </a>
+        <a href="https://github.com" target="_blank" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-brands fa-github"></i> Repository
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Hero / Architecture Badges -->
+    <div class="mb-8 p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/60 to-slate-900 border border-slate-800/80 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            Intelligent Multi-Modal Resume & Job Description Screening
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Combines 15-D Multi-Modal Feature Extraction, SBERT Dense Embeddings, TF-IDF Lexical Similarity, Platt-Calibrated Supervised Learning, and Human-in-the-Loop Expert Evaluation.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Stacking Ensemble (180 trees)
+          </span>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            SBERT all-MiniLM-L6-v2
+          </span>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            Platt Calibrated
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Section: Two Columns -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      
+      <!-- Left Column: Resume Input -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 flex flex-col justify-between shadow-xl">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-file-lines text-rose-500"></i> Candidate Resume
+            </h3>
+            <div class="flex items-center bg-slate-800/80 rounded-lg p-1 border border-slate-700/60 text-xs">
+              <button id="btnTabPaste" onclick="switchResumeTab('paste')" class="px-3 py-1 rounded-md bg-rose-600 text-white font-medium transition">
+                Text Paste
+              </button>
+              <button id="btnTabUpload" onclick="switchResumeTab('upload')" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">
+                PDF Upload
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Samples for Resume -->
+          <div class="mb-3 flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span class="text-slate-500 whitespace-nowrap">Load Sample:</span>
+            <button onclick="loadSampleResume('student')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition whitespace-nowrap">
+              🎓 AI Student (Hemanth)
+            </button>
+            <button onclick="loadSampleResume('marketing')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition whitespace-nowrap">
+              📈 Marketing Pro
+            </button>
+            <button onclick="loadSampleResume('datascientist')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition whitespace-nowrap">
+              🔬 Senior Data Scientist
+            </button>
+          </div>
+
+          <!-- Resume Textarea -->
+          <div id="resumeTextWrapper">
+            <textarea id="resumeText" rows="12" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition resize-none font-mono" placeholder="Paste full resume text or load a sample profile above..."></textarea>
+          </div>
+
+          <!-- PDF Upload Zone (Hidden by default) -->
+          <div id="resumeUploadWrapper" class="hidden">
+            <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-rose-500 rounded-xl p-8 text-center bg-slate-950/60 transition cursor-pointer flex flex-col items-center justify-center h-[308px]">
+              <i class="fa-solid fa-cloud-arrow-up text-4xl text-slate-500 mb-3"></i>
+              <p class="text-sm font-medium text-slate-300">Drag & drop candidate PDF resume here</p>
+              <p class="text-xs text-slate-500 mt-1">or click to browse from local computer</p>
+              <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handlePdfSelect(event)">
+              <div id="pdfSelectedInfo" class="mt-4 hidden px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> <span id="pdfFileName">filename.pdf</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Job Description Input -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 flex flex-col justify-between shadow-xl">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-briefcase text-indigo-500"></i> Job Description
+            </h3>
+            <span class="text-xs text-slate-400">Target Role & Requirements</span>
+          </div>
+
+          <!-- Quick Samples for JD -->
+          <div class="mb-3 flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span class="text-slate-500 whitespace-nowrap">Load Sample:</span>
+            <button onclick="loadSampleJD('accountant')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition whitespace-nowrap">
+              📊 Senior Accountant (5+ yrs)
+            </button>
+            <button onclick="loadSampleJD('ml_engineer')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition whitespace-nowrap">
+              🤖 ML Engineer (AI/NLP)
+            </button>
+            <button onclick="loadSampleJD('digital_marketing')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition whitespace-nowrap">
+              📣 Digital Marketing Specialist
+            </button>
+          </div>
+
+          <textarea id="jdText" rows="12" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition resize-none font-mono" placeholder="Paste target Job Description including required experience, mandatory technical skills, and responsibilities..."></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Action Bar -->
+    <div class="flex items-center justify-center mb-10">
+      <button id="btnEvaluate" onclick="runEvaluation()" class="w-full max-w-md py-4 px-8 rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-rose-500/25 hover:shadow-rose-500/40 transition transform active:scale-95 flex items-center justify-center gap-3">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Evaluate Candidate Suitability</span>
+      </button>
+    </div>
+
+    <!-- Spinner Loading Overlay -->
+    <div id="loadingIndicator" class="hidden text-center py-16">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-slate-800 border-t-rose-500 mb-4"></div>
+      <p class="text-sm font-semibold text-slate-300">Extracting 15-D multi-modal features & calculating suitability...</p>
+      <p class="text-xs text-slate-500 mt-1">SBERT bi-encoder • HistGradientBoosting Stacking • Platt Calibrator</p>
+    </div>
+
+    <!-- Results Section (Hidden by Default) -->
+    <div id="resultsSection" class="hidden space-y-8 animate-fade-in">
+      
+      <!-- Metrics Overview Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Metric 1: Matching Score -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Matching Score</div>
+          <div class="flex items-baseline gap-2">
+            <span id="metricScore" class="text-4xl font-extrabold text-white tracking-tight">--</span>
+            <span class="text-sm text-slate-500 font-medium">/ 100</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-2 mt-4 overflow-hidden">
+            <div id="metricScoreBar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-500 transition-all duration-700" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Metric 2: Suitability Classification -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Suitability Classification</div>
+          <div class="mt-1">
+            <span id="metricSuitabilityBadge" class="inline-block px-3 py-1.5 rounded-lg text-sm font-bold uppercase tracking-wide">
+              --
+            </span>
+          </div>
+          <p id="metricScoreBandText" class="text-xs text-slate-400 mt-3 font-medium">--</p>
+        </div>
+
+        <!-- Metric 3: Model Confidence -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Model Confidence</div>
+          <div class="flex items-baseline gap-2">
+            <span id="metricConfidence" class="text-4xl font-extrabold text-white tracking-tight">--</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">Calibrated posterior probability</p>
+        </div>
+
+        <!-- Metric 4: Matched Skills Count -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Matched Skills</div>
+          <div class="flex items-baseline gap-2">
+            <span id="metricMatchedSkillsCount" class="text-4xl font-extrabold text-white tracking-tight">--</span>
+          </div>
+          <p id="metricMissingCountText" class="text-xs text-slate-500 mt-3">--</p>
+        </div>
+
+      </div>
+
+      <!-- Deep Dive Tabs -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- Tab Navigation Headers -->
+        <div class="border-b border-slate-800 bg-slate-950/60 px-6 flex items-center gap-4 overflow-x-auto text-sm">
+          <button onclick="switchResultTab('skills')" id="tabBtn_skills" class="py-4 border-b-2 border-rose-500 text-rose-400 font-semibold flex items-center gap-2 whitespace-nowrap transition">
+            <i class="fa-solid fa-layer-group"></i> Skills Analysis
+          </button>
+          <button onclick="switchResultTab('exp')" id="tabBtn_exp" class="py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-medium flex items-center gap-2 whitespace-nowrap transition">
+            <i class="fa-solid fa-user-graduate"></i> Experience & Qualification
+          </button>
+          <button onclick="switchResultTab('expert')" id="tabBtn_expert" class="py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-medium flex items-center gap-2 whitespace-nowrap transition">
+            <i class="fa-solid fa-user-tie"></i> Human Expert Evaluation
+          </button>
+          <button onclick="switchResultTab('expl')" id="tabBtn_expl" class="py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-medium flex items-center gap-2 whitespace-nowrap transition">
+            <i class="fa-solid fa-comment-dots"></i> Explanation & Gap Analysis
+          </button>
+          <button onclick="switchResultTab('json')" id="tabBtn_json" class="py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-medium flex items-center gap-2 whitespace-nowrap transition">
+            <i class="fa-solid fa-code"></i> Raw JSON Response
+          </button>
+        </div>
+
+        <!-- Tab Body Content -->
+        <div class="p-6">
+          
+          <!-- TAB 1: Skills -->
+          <div id="tabContent_skills" class="space-y-6">
+            <div>
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">✅ Matched Core Technical & Domain Skills</h4>
+              <div id="matchedSkillsPills" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-3">🚨 Missing Mandatory Requirements</h4>
+              <div id="missingMandatoryPills" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3">⚠️ Missing Optional / Preferred Skills</h4>
+              <div id="missingOptionalPills" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Experience & Qualifications -->
+          <div id="tabContent_exp" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+                <h4 class="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                  <i class="fa-solid fa-briefcase text-indigo-400"></i> Experience Assessment
+                </h4>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between py-1 border-b border-slate-800/80">
+                    <span class="text-slate-400">Candidate Experience:</span>
+                    <span id="expCandidate" class="font-semibold text-white">--</span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-slate-800/80">
+                    <span class="text-slate-400">Required Experience:</span>
+                    <span id="expRequired" class="font-semibold text-white">--</span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-slate-800/80">
+                    <span class="text-slate-400">Experience Delta:</span>
+                    <span id="expGap" class="font-semibold text-white">--</span>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <span class="text-slate-400">Requirement Met:</span>
+                    <span id="expSatisfiedBadge" class="font-semibold">--</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+                <h4 class="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                  <i class="fa-solid fa-graduation-cap text-rose-400"></i> Academic Qualification Assessment
+                </h4>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between py-1 border-b border-slate-800/80">
+                    <span class="text-slate-400">Candidate Degree:</span>
+                    <span id="qualCandidate" class="font-semibold text-white">--</span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-slate-800/80">
+                    <span class="text-slate-400">Required Degree:</span>
+                    <span id="qualRequired" class="font-semibold text-white">--</span>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <span class="text-slate-400">Qualification Met:</span>
+                    <span id="qualSatisfiedBadge" class="font-semibold">--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Human Expert Evaluation -->
+          <div id="tabContent_expert" class="hidden space-y-6">
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="text-xs text-slate-500 uppercase tracking-wider">Detected Career Stage</span>
+                <h4 id="expertCareerStage" class="text-xl font-bold text-white mt-1">--</h4>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 uppercase tracking-wider">Human Expert Score</span>
+                <h4 id="expertScore" class="text-xl font-bold text-rose-400 mt-1">--</h4>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 uppercase tracking-wider">Expert Recommendation</span>
+                <h4 id="expertSuitability" class="text-xl font-bold text-emerald-400 mt-1">--</h4>
+              </div>
+            </div>
+
+            <!-- Role-Specific Seniority Fit Matrix -->
+            <div>
+              <h4 class="text-sm font-bold text-slate-200 mb-3 uppercase tracking-wider">Seniority-Tier Fit Matrix</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                  <span class="text-xs text-slate-400">Intern / Fresher Track</span>
+                  <p id="fitIntern" class="text-sm font-semibold text-white mt-1">--</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                  <span class="text-xs text-slate-400">Junior Track (1-2 yrs)</span>
+                  <p id="fitJunior" class="text-sm font-semibold text-white mt-1">--</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                  <span class="text-xs text-slate-400">Mid-Level Track (3-5 yrs)</span>
+                  <p id="fitMid" class="text-sm font-semibold text-white mt-1">--</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                  <span class="text-xs text-slate-400">Senior Lead (5+ yrs)</span>
+                  <p id="fitSenior" class="text-sm font-semibold text-white mt-1">--</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recruiter Narrative -->
+            <div class="p-5 rounded-xl bg-rose-500/5 border border-rose-500/20">
+              <h5 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-quote-left"></i> Senior Technical Recruiter Narrative
+              </h5>
+              <p id="expertVerdictText" class="text-sm text-slate-300 leading-relaxed italic">--</p>
+            </div>
+          </div>
+
+          <!-- TAB 4: Explanation & Gap Analysis -->
+          <div id="tabContent_expl" class="hidden space-y-6">
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+              <h4 class="text-sm font-semibold text-slate-200 mb-2">Automated Evaluation Summary</h4>
+              <p id="explanationText" class="text-sm text-slate-300 leading-relaxed">--</p>
+            </div>
+            <div class="p-5 rounded-xl bg-slate-950 border border-slate-800">
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Score Interpretation Scale</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
+                  <span class="font-bold">65 - 100: Suitable</span>
+                  <p class="mt-1 text-slate-400">Strong skill overlap, satisfies experience and mandatory requirements.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                  <span class="font-bold">40 - 64: Partially Suitable</span>
+                  <p class="mt-1 text-slate-400">Moderate alignment, manageable experience gap or trainable skill gaps.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300">
+                  <span class="font-bold">0 - 39: Unsuitable</span>
+                  <p class="mt-1 text-slate-400">Significant gap in core mandatory competencies or role requirements.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: Raw JSON Response -->
+          <div id="tabContent_json" class="hidden space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-semibold text-slate-400">Structured Section 3 Output Dictionary</span>
+              <button onclick="copyJsonToClipboard()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-regular fa-copy"></i> <span id="copyBtnText">Copy JSON</span>
+              </button>
+            </div>
+            <pre id="rawJsonResponse" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-emerald-400 overflow-x-auto max-h-[420px] font-mono"></pre>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Samples & Interactive JS -->
+  <script>
+    let currentResumeTab = 'paste';
+    let selectedPdfFile = null;
+    let currentResultData = null;
+
+    const SAMPLES = {
+      resume: {
+        student: `HEMANTH G 
+AI & ML Student  |  Software Developer 
+Yelahanka, Bengaluru  |  +91 9606656213  |  hemanthg742006@gmail.com 
+LinkedIn: [Hemanth G]  |  GitHub: [MaxCoder007 (Maxcoder)] 
+SUMMARY 
+3rd-year AI & ML student (CGPA 9.25/10) who builds and deploys end-to-end AI applications: RAG systems, computer vision, and full-stack platforms. 2x hackathon winner. Seeking an AI/ML or software engineering internship. 
+EDUCATION 
+B.E. in Artificial Intelligence & Machine Learning 
+2024 – 2028 
+BMS Institute of Technology & Management, Bengaluru 
+CGPA: 9.25/10 
+SKILLS 
+Languages: Python, C, C++, SQL, JavaScript 
+AI / ML: PyTorch, TensorFlow, Scikit-learn, YOLO, OpenCV, EasyOCR, RAG, LLM integration, embeddings and vector search (ChromaDB), XGBoost, Random Forest, SVM, KNN 
+Data Science: Pandas, NumPy, Matplotlib, Seaborn, Exploratory Data Analysis (EDA), PCA, Feature Selection, Statistical Analysis. 
+Web / Backend: FastAPI, Flask, Node.js, React, Next.js, REST APIs, Streamlit, HTML/CSS`,
+
+        marketing: `Marketing professional with experience in SEO, SEM, SMM, CRM, and PPC. Skilled in Google Analytics, content marketing, campaign management, and lead generation. Demonstrated track record in multi-channel paid acquisition, search rankings, and pipeline growth.`,
+
+        datascientist: `Experienced Data Scientist with 3 years of experience in ML, DL, NLP, and CV. Skilled in Python, SQL, TF-IDF, CNN, RNN, and NLP techniques. Worked on predictive modeling, data preprocessing, feature engineering, and model evaluation. Familiar with AWS, Docker, and Git.`
+      },
+
+      jd: {
+        accountant: `Job Title: Senior Accountant
+Required Experience: 5+ years in accounting
+Required Education: Bachelor's degree in Accounting or Finance
+Required Skills: Financial reporting, account reconciliation, bookkeeping, tax preparation, payroll accounting, and accounting software
+Responsibilities: Prepare financial statements, reconcile accounts, maintain financial records, process tax documents, and ensure accounting accuracy.`,
+
+        ml_engineer: `Job Title: Machine Learning Engineer
+Required Experience: 2+ years of experience in AI/ML
+Required Education: Bachelor's or Master's degree in Computer Science, AI, or Data Science
+Required Skills: Python, PyTorch, Scikit-learn, Deep Learning, Natural Language Processing, Computer Vision, Docker, FastAPI
+Responsibilities: Design, train, and deploy production ML models, build data pipelines, and integrate AI APIs into scalable services.`,
+
+        digital_marketing: `We need a Digital Marketing Specialist with experience in Search Engine Optimization, Search Engine Marketing, Social Media Marketing, Customer Relationship Management, and Pay-Per-Click advertising. The candidate should know Google Analytics, content marketing, campaign management, and lead generation.`
+      }
+    };
+
+    function loadSampleResume(type) {
+      document.getElementById('resumeText').value = SAMPLES.resume[type] || '';
+      switchResumeTab('paste');
+    }
+
+    function loadSampleJD(type) {
+      document.getElementById('jdText').value = SAMPLES.jd[type] || '';
+    }
+
+    function switchResumeTab(tab) {
+      currentResumeTab = tab;
+      const btnPaste = document.getElementById('btnTabPaste');
+      const btnUpload = document.getElementById('btnTabUpload');
+      const textWrap = document.getElementById('resumeTextWrapper');
+      const uploadWrap = document.getElementById('resumeUploadWrapper');
+
+      if (tab === 'paste') {
+        btnPaste.className = 'px-3 py-1 rounded-md bg-rose-600 text-white font-medium transition';
+        btnUpload.className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition';
+        textWrap.classList.remove('hidden');
+        uploadWrap.classList.add('hidden');
+      } else {
+        btnUpload.className = 'px-3 py-1 rounded-md bg-rose-600 text-white font-medium transition';
+        btnPaste.className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition';
+        textWrap.classList.add('hidden');
+        uploadWrap.classList.remove('hidden');
+      }
+    }
+
+    // Drag and drop PDF handlers
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('click', () => document.getElementById('pdfFileInput').click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-rose-500', 'bg-rose-500/5'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-rose-500', 'bg-rose-500/5'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-rose-500', 'bg-rose-500/5');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        setPdfFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handlePdfSelect(e) {
+      if (e.target.files && e.target.files[0]) {
+        setPdfFile(e.target.files[0]);
+      }
+    }
+
+    function setPdfFile(file) {
+      selectedPdfFile = file;
+      document.getElementById('pdfFileName').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      document.getElementById('pdfSelectedInfo').classList.remove('hidden');
+    }
+
+    async function runEvaluation() {
+      const jd = document.getElementById('jdText').value.trim();
+      const resumeText = document.getElementById('resumeText').value.trim();
+
+      if (!jd) {
+        alert("Please enter a Job Description.");
+        return;
+      }
+
+      if (currentResumeTab === 'upload' && !selectedPdfFile) {
+        alert("Please select or drop a PDF resume.");
+        return;
+      } else if (currentResumeTab === 'paste' && !resumeText) {
+        alert("Please paste resume text or load a sample.");
+        return;
+      }
+
+      // UI Loading State
+      document.getElementById('loadingIndicator').classList.remove('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('btnEvaluate').disabled = true;
+
+      try {
+        let response;
+        if (currentResumeTab === 'upload' && selectedPdfFile) {
+          const formData = new FormData();
+          formData.append('file', selectedPdfFile);
+          formData.append('job_description', jd);
+          response = await fetch('/api/predict-upload', {
+            method: 'POST',
+            body: formData
+          });
+        } else {
+          response = await fetch('/api/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              resume: resumeText,
+              job_description: jd,
+              include_expert_evaluation: true
+            })
+          });
+        }
+
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.detail || "Server error occurred");
+        }
+
+        const data = await response.json();
+        currentResultData = data;
+        renderResults(data);
+      } catch (err) {
+        alert(`Evaluation Error: ${err.message}`);
+      } finally {
+        document.getElementById('loadingIndicator').classList.add('hidden');
+        document.getElementById('btnEvaluate').disabled = false;
+      }
+    }
+
+    function renderResults(data) {
+      // 1. Overview Metrics
+      document.getElementById('metricScore').textContent = data.matching_score.toFixed(1);
+      document.getElementById('metricScoreBar').style.width = `${Math.min(100, Math.max(0, data.matching_score))}%`;
+
+      const badge = document.getElementById('metricSuitabilityBadge');
+      badge.textContent = data.suitability.toUpperCase();
+      if (data.suitability === 'Suitable') {
+        badge.className = 'inline-block px-3 py-1.5 rounded-lg text-sm font-bold uppercase tracking-wide bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        document.getElementById('metricScoreBandText').textContent = 'Strong overall candidate match';
+      } else if (data.suitability === 'Partially Suitable') {
+        badge.className = 'inline-block px-3 py-1.5 rounded-lg text-sm font-bold uppercase tracking-wide bg-amber-500/10 text-amber-400 border border-amber-500/20';
+        document.getElementById('metricScoreBandText').textContent = 'Moderate fit with trainable gaps';
+      } else {
+        badge.className = 'inline-block px-3 py-1.5 rounded-lg text-sm font-bold uppercase tracking-wide bg-rose-500/10 text-rose-400 border border-rose-500/20';
+        document.getElementById('metricScoreBandText').textContent = 'Significant gap in core requirements';
+      }
+
+      document.getElementById('metricConfidence').textContent = `${(data.confidence * 100).toFixed(1)}%`;
+      document.getElementById('metricMatchedSkillsCount').textContent = data.matched_skills.length;
+      document.getElementById('metricMissingCountText').textContent = `${data.missing_mandatory_requirements.length} mandatory gaps`;
+
+      // 2. Skills Tab
+      renderPills('matchedSkillsPills', data.matched_skills, 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20');
+      renderPills('missingMandatoryPills', data.missing_mandatory_requirements, 'bg-rose-500/10 text-rose-300 border-rose-500/20');
+      renderPills('missingOptionalPills', data.missing_optional_skills, 'bg-amber-500/10 text-amber-300 border-amber-500/20');
+
+      // 3. Experience Tab
+      const exp = data.experience_assessment || {};
+      document.getElementById('expCandidate').textContent = `${exp.candidate_experience_years || 0} years`;
+      document.getElementById('expRequired').textContent = `${exp.required_experience_years || 0} years`;
+      const gap = exp.experience_gap || 0;
+      document.getElementById('expGap').textContent = `${gap >= 0 ? '+' : ''}${gap.toFixed(1)} years`;
+      document.getElementById('expSatisfiedBadge').textContent = exp.experience_satisfied ? 'Passed ✅' : 'Deficit ❌';
+      document.getElementById('expSatisfiedBadge').className = exp.experience_satisfied ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-400';
+
+      const qual = data.qualification_assessment || {};
+      document.getElementById('qualCandidate').textContent = qual.candidate_qualification || 'Not specified';
+      document.getElementById('qualRequired').textContent = qual.required_qualification || 'Not specified';
+      document.getElementById('qualSatisfiedBadge').textContent = qual.qualification_satisfied ? 'Passed ✅' : 'Deficit ❌';
+      document.getElementById('qualSatisfiedBadge').className = qual.qualification_satisfied ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-400';
+
+      // 4. Human Expert Tab
+      const expert = data.human_expert_evaluation || {};
+      document.getElementById('expertCareerStage').textContent = expert.career_stage || 'N/A';
+      document.getElementById('expertScore').textContent = `${expert.expert_score || '--'} / 100`;
+      document.getElementById('expertSuitability').textContent = expert.expert_suitability || '--';
+
+      const fit = expert.seniority_fit_matrix || {};
+      document.getElementById('fitIntern').textContent = fit.intern_fresher_fit || 'N/A';
+      document.getElementById('fitJunior').textContent = fit.junior_track_fit || fit.junior_engineer_fit || 'N/A';
+      document.getElementById('fitMid').textContent = fit.mid_track_fit || fit.mid_level_engineer_fit || 'N/A';
+      document.getElementById('fitSenior').textContent = fit.senior_lead_fit || 'N/A';
+
+      document.getElementById('expertVerdictText').textContent = expert.recruiter_verdict || 'No verdict generated.';
+
+      // 5. Explanation Tab
+      document.getElementById('explanationText').textContent = data.explanation || 'No textual explanation provided.';
+
+      // 6. Raw JSON
+      document.getElementById('rawJsonResponse').textContent = JSON.stringify(data, null, 2);
+
+      // Show Section
+      document.getElementById('resultsSection').classList.remove('hidden');
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderPills(containerId, items, colorClasses) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items || items.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500 italic">None detected</span>';
+        return;
+      }
+      items.forEach(item => {
+        const span = document.createElement('span');
+        span.className = `px-3 py-1 rounded-full text-xs font-medium border ${colorClasses}`;
+        span.textContent = item;
+        container.appendChild(span);
+      });
+    }
+
+    function switchResultTab(tabName) {
+      const tabs = ['skills', 'exp', 'expert', 'expl', 'json'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tabBtn_${t}`);
+        const content = document.getElementById(`tabContent_${t}`);
+        if (t === tabName) {
+          btn.className = 'py-4 border-b-2 border-rose-500 text-rose-400 font-semibold flex items-center gap-2 whitespace-nowrap transition';
+          content.classList.remove('hidden');
+        } else {
+          btn.className = 'py-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-medium flex items-center gap-2 whitespace-nowrap transition';
+          content.classList.add('hidden');
+        }
+      });
+    }
+
+    function copyJsonToClipboard() {
+      if (!currentResultData) return;
+      navigator.clipboard.writeText(JSON.stringify(currentResultData, null, 2));
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = 'Copied!';
+      setTimeout(() => btnText.textContent = 'Copy JSON', 2000);
+    }
+  </script>
+</body>
+</html>

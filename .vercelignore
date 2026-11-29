@@ -1,0 +1,30 @@
+# Vercel Deployment Ignore Rules
+# Keeps serverless deployment lightweight and within function size limits
+
+# Data & Parquet training datasets
+data/
+*.parquet
+*.csv
+
+# Exploratory data analysis charts & diagnostics
+eda_results/
+scripts/
+
+# Python caches and environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+my_env/
+.venv/
+env/
+.pytest_cache/
+
+# Git metadata
+.git/
+.gitignore
+.gitattributes
+
+# Test suites & temp logs
+*.log
+scratch/

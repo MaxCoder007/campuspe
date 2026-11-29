@@ -11,9 +11,17 @@ DATA_DIR = BASE_DIR / "data"
 MODELS_DIR = BASE_DIR / "models"
 EDA_DIR = BASE_DIR / "eda_results"
 
-DATA_DIR.mkdir(exist_ok=True)
-MODELS_DIR.mkdir(exist_ok=True)
-EDA_DIR.mkdir(exist_ok=True)
+# Serverless-friendly cache directories
+if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+    os.environ.setdefault("HF_HOME", "/tmp/huggingface")
+    os.environ.setdefault("TRANSFORMERS_CACHE", "/tmp/transformers")
+    os.environ.setdefault("TORCH_HOME", "/tmp/torch")
+
+for d in (DATA_DIR, MODELS_DIR, EDA_DIR):
+    try:
+        d.mkdir(exist_ok=True)
+    except OSError:
+        pass
 
 # Dataset paths
 RAW_DATA_PATH = DATA_DIR / "resume_job_fit_raw.parquet"
