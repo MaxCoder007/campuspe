@@ -156,7 +156,7 @@ class SkillExtractor:
         missing_optional = sorted(list(set(missing) - set(missing_mandatory)))
 
         total_jd_count = len(j_skills)
-        coverage = (len(matched) / total_jd_count) if total_jd_count > 0 else 1.0
+        coverage = (len(matched) / total_jd_count) if total_jd_count > 0 else 0.0
 
         return {
             "candidate_skills": sorted(list(r_skills)),

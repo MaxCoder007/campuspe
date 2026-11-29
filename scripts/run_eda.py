@@ -171,54 +171,6 @@ def generate_visualizations(df: pd.DataFrame) -> dict:
     return corr_matrix
 
 
-def save_summary_json(df: pd.DataFrame, corr_matrix: pd.DataFrame):
-    """Write the structured statistical summary to JSON."""
-    summary = {
-        "total_samples": len(df),
-        "class_counts": df['suitability'].value_counts().to_dict(),
-        "class_percentages": (df['suitability'].value_counts(normalize=True) * 100).round(2).to_dict(),
-        "mean_resume_word_count": round(float(df['resume_word_count'].mean()), 2),
-        "mean_jd_word_count": round(float(df['jd_word_count'].mean()), 2),
-        "findings": [
-            {
-                "finding_number": 1,
-                "title": "Dense Contextual Embeddings Outperform Surface Lexical Overlap",
-                "observation": f"SBERT contextual similarity achieves a correlation of {corr_matrix.loc['sbert_similarity', 'suitability_numeric']:.2f} with suitability, compared to only {corr_matrix.loc['tfidf_similarity', 'suitability_numeric']:.2f} for TF-IDF and {corr_matrix.loc['jaccard_similarity', 'suitability_numeric']:.2f} for Jaccard overlap.",
-                "implication": "Keyword matching alone fails because synonyms, context, and seniority are completely ignored by n-gram overlap."
-            },
-            {
-                "finding_number": 2,
-                "title": "The 'Keyword Stuffing / Verbosity Illusion' Anomaly",
-                "observation": f"Correlation between resume word count and suitability is near zero ({corr_matrix.loc['resume_word_count', 'suitability_numeric']:.2f}). Both Unsuitable and Suitable candidates produce lengthy resumes (mean ~700 words).",
-                "implication": "Models relying on document length or raw keyword counts are easily tricked by keyword stuffing; features must be normalized by context."
-            },
-            {
-                "finding_number": 3,
-                "title": "Realistic Negative Class Dominance (2:1:1 Funnel)",
-                "observation": "Unsuitable applicants comprise ~50.4% of the dataset, while Partially Suitable and Suitable comprise ~24.9% and ~24.7% respectively.",
-                "implication": "Evaluating models on raw accuracy alone will be misleading (a dummy model predicting Unsuitable gets 50%). Macro-F1, Precision-Recall AUC, and confusion matrix analysis are strictly mandatory."
-            },
-            {
-                "finding_number": 4,
-                "title": "Asymmetric Vocabulary & Low Lexical Overlap Ceiling",
-                "observation": "Average Jaccard similarity across all classes never exceeds 0.20, with high dispersion even among 'Suitable' pairs.",
-                "implication": "Candidates and recruiters use divergent phrasing (e.g., 'ML practitioner' vs 'Data Scientist'). Lexical representations create false negatives without embedding-based expansion."
-            },
-            {
-                "finding_number": 5,
-                "title": "Transferable Skills Boundary Confusion in 'Partially Suitable' Profiles",
-                "observation": "The distribution of TF-IDF and Jaccard metrics for 'Partially Suitable' heavily overlaps both 'Unsuitable' and 'Suitable' classes.",
-                "implication": "Distinguishing 'Partially Suitable' requires structured feature engineering: measuring the gap in mandatory vs. optional skills, and verifying domain alignment."
-            }
-        ]
-    }
-
-    out_file = RESULTS_DIR / "eda_summary.json"
-    with open(out_file, "w") as f:
-        json.dump(summary, f, indent=2)
-    print(f"Saved EDA summary report to {out_file}")
-
-
 def main():
     print("=" * 60)
     print("RUNNING EXPLORATORY DATA ANALYSIS (EDA)")
@@ -226,9 +178,8 @@ def main():
     df = load_dataset()
     df = calculate_text_metrics(df)
     corr_matrix = generate_visualizations(df)
-    save_summary_json(df, corr_matrix)
     print("=" * 60)
-    print("[SUCCESS] All 5 figures and EDA summary JSON generated successfully!")
+    print("[SUCCESS] All 5 figures generated successfully!")
     print("=" * 60)
 
 

@@ -77,93 +77,8 @@ st.markdown("""
 st.title("🎯 CampusPe AI/ML | Candidate-Job Suitability Engine")
 st.caption("Technical Assessment Solution | Production Stacking Hybrid Model (Sentence-Transformers + Structured Constraints)")
 
-# Preloaded sample templates for fast evaluator testing
 SAMPLE_RESUMES = {
-    "Custom / Blank": ("", ""),
-    "Senior ML Engineer (High Match - Suitable)": (
-        """Alex Mercer
-Email: alex.mercer@email.com
-Professional Summary:
-Lead Machine Learning Engineer with 6+ years of experience specializing in Natural Language Processing, Deep Learning, and production ML pipelines. Proven track record deploying Transformer architectures, PyTorch models, and real-time inference APIs using Docker, Kubernetes, and AWS SageMaker.
-
-Core Competencies:
-Python, PyTorch, TensorFlow, Scikit-Learn, Docker, Kubernetes, AWS, SQL, CI/CD, MLOps, FastAPI, Git, Linux.
-
-Professional Experience:
-Senior ML Engineer | Apex AI Labs (2021 - Present)
-- Architected and trained multi-modal semantic search models using Sentence-Transformers, serving 5M+ daily queries.
-- Deployed scalable microservices on AWS EKS using Docker and automated CI/CD pipelines.
-
-Machine Learning Engineer | DataCore Systems (2018 - 2021)
-- Developed supervised classification and ranking algorithms using Scikit-Learn and PyTorch.
-- Reduced model latency by 40% using TensorRT and ONNX optimizations.
-
-Education:
-Master of Science in Computer Science | Stanford University (2018)
-Bachelor of Technology in Computer Science | 2016
-""",
-        """Role: Senior Machine Learning Engineer
-Department: Core AI Platform
-Location: Hybrid
-
-Job Overview:
-We are looking for a Senior Machine Learning Engineer to lead the design and deployment of scalable NLP and deep learning systems.
-
-Required Qualifications & Experience:
-- Minimum 4+ years of hands-on experience in Machine Learning and Python.
-- Must have: Python, PyTorch or TensorFlow, Scikit-Learn, Docker, AWS.
-- Strong knowledge of NLP, Transformer models, and vector embeddings.
-- Experience with Kubernetes, MLOps, and CI/CD pipelines is preferred.
-- Master's or Bachelor's degree in Computer Science, Data Science, or related field.
-"""
-    ),
-    "Junior Web Developer applying for ML Role (Partial Match)": (
-        """David Kim
-Summary:
-Full Stack Developer with 2 years of experience building web applications using Python, JavaScript, Django, and PostgreSQL. Familiar with basic machine learning concepts and eager to transition into applied AI.
-
-Skills:
-Python, JavaScript, Django, SQL, PostgreSQL, Git, HTML/CSS, basic Scikit-Learn, Pandas.
-
-Experience:
-Web Developer | CodeCraft (2022 - Present)
-- Built internal data dashboards using Python, Django, and PostgreSQL.
-- Implemented basic regression models in Scikit-Learn for monthly traffic forecasting.
-
-Education:
-Bachelor of Science in Information Technology | 2022
-""",
-        """Role: Machine Learning Engineer
-Requirements:
-- Minimum 3+ years of experience in Machine Learning.
-- Must have: Python, PyTorch, Deep Learning, Docker, AWS.
-- Strong understanding of statistical modeling and modern AI architectures.
-- Bachelor's or Master's degree in Computer Science.
-"""
-    ),
-    "Sales Associate applying for Senior ML Role (Unsuitable)": (
-        """Michael Brown
-Professional Summary:
-Dynamic Senior Sales Representative with 7 years of experience in retail sales, customer relationship management (CRM), and B2B client acquisition. Proven ability to meet and exceed quarterly revenue quotas through strategic negotiation and active listening.
-
-Key Skills:
-Sales Strategy, B2B Negotiation, CRM, Salesforce, Lead Generation, Client Relations, Communication, Microsoft Office, Excel.
-
-Work History:
-Senior Sales Lead | Horizon Retail Group (2019 - Present)
-- Managed client relationships and closed $1.2M in annual enterprise software sales.
-- Trained 15 junior sales associates on CRM workflows and cold calling techniques.
-
-Education:
-Bachelor of Business Administration | 2019
-""",
-        """Role: Senior Machine Learning Engineer
-Requirements:
-- Minimum 5+ years of experience in Machine Learning and Deep Learning.
-- Must have: Python, PyTorch, Scikit-Learn, Docker, AWS, MLOps.
-- Advanced degree in Computer Science, Engineering, or Mathematics.
-"""
-    )
+    "Custom / Blank": ("", "")    
 }
 
 # Sidebar Info & Benchmark
@@ -192,7 +107,7 @@ with st.sidebar:
 selected_scenario = st.selectbox(
     "💡 Choose a Pre-loaded Test Scenario (or enter your own):",
     list(SAMPLE_RESUMES.keys()),
-    index=1
+    index=0
 )
 default_resume, default_jd = SAMPLE_RESUMES[selected_scenario]
 
@@ -272,11 +187,11 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
 
         # Detailed Breakdown Tabs
         tab_skills, tab_exp, tab_expl, tab_expert, tab_json = st.tabs([
-            "🛠️ Skills Analysis",
-            "🎓 Experience & Qualification",
-            "📝 Explanation & Information Gap",
-            "🧑‍💼 Human Expert Evaluation",
-            "💻 Raw JSON Response"
+            "Skills Analysis",
+            "Experience & Qualification",
+            "Explanation & Information Gap",
+            "Human Expert Evaluation",
+            "Raw JSON Response"
         ])
 
         with tab_skills:
@@ -284,10 +199,10 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
             c1, c2, c3 = st.columns(3)
 
             with c1:
-                st.markdown("**✅ Matched Skills**")
+                st.markdown("** Matched Skills**")
                 if result["matched_skills"]:
                     for s in result["matched_skills"]:
-                        st.markdown(f'<span class="pill pill-green">✓ {s}</span>', unsafe_allow_html=True)
+                        st.markdown(f'<span class="pill pill-green"> {s}</span>', unsafe_allow_html=True)
                 else:
                     st.info("No direct skill matches found.")
 
@@ -295,12 +210,12 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
                 st.markdown("**⚠️ Missing Mandatory Requirements**")
                 if result["missing_mandatory_requirements"]:
                     for s in result["missing_mandatory_requirements"]:
-                        st.markdown(f'<span class="pill pill-red">✕ {s}</span>', unsafe_allow_html=True)
+                        st.markdown(f'<span class="pill pill-red"> {s}</span>', unsafe_allow_html=True)
                 else:
                     st.success("All mandatory requirements satisfied!")
 
             with c3:
-                st.markdown("**ℹ️ Missing Optional / Nice-to-Have Skills**")
+                st.markdown("**ℹ Missing Optional / Nice-to-Have Skills**")
                 if result["missing_optional_skills"]:
                     for s in result["missing_optional_skills"][:8]:
                         st.markdown(f'<span class="pill pill-gray">○ {s}</span>', unsafe_allow_html=True)
@@ -348,7 +263,7 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
             st.caption(f"Score Meaning Guide: {result['score_meaning']}")
 
         with tab_expert:
-            st.markdown("### 🧑‍💼 Senior Technical Recruiter & Expert Evaluation")
+            st.markdown("### Senior Technical Recruiter & Expert Evaluation")
             st.caption("Human-in-the-Loop (HITL) Assessment: Contextual hiring judgment balancing statistical models.")
 
             expert = result.get("human_expert_evaluation", {})
@@ -368,17 +283,18 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
                 st.divider()
 
                 # Recruiter Verdict
-                st.markdown("#### 📋 Executive Recruiter Verdict")
+                st.markdown("#### Executive Recruiter Verdict")
                 st.info(expert['recruiter_verdict'])
 
                 # Divergence Analysis
-                st.markdown("#### 🔍 ML Model vs Human Expert Divergence")
-                st.markdown(f"> {expert['divergence_analysis']}")
+                if expert.get('divergence_analysis'):
+                    st.markdown("#### ML Model vs Human Expert Divergence")
+                    st.markdown(f"> {expert['divergence_analysis']}")
 
                 # Seniority Fit Matrix & Project Evidence
                 h_col1, h_col2 = st.columns(2)
                 with h_col1:
-                    st.markdown("#### 🎯 Seniority-Tier Fit Matrix")
+                    st.markdown("#### Seniority-Tier Fit Matrix")
                     fit_m = expert.get("seniority_fit_matrix", {})
                     st.write(f"- **Intern / Fresher Track:** {fit_m.get('intern_fresher_fit', 'N/A')}")
                     st.write(f"- **Junior Engineer (1-2 yrs):** {fit_m.get('junior_engineer_fit', 'N/A')}")
@@ -386,9 +302,9 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
                     st.write(f"- **Senior Lead (5+ yrs):** {fit_m.get('senior_lead_fit', 'N/A')}")
 
                 with h_col2:
-                    st.markdown("#### 🚀 Project Execution & Evidence")
+                    st.markdown("#### Project Execution & Evidence")
                     for ev in expert.get("project_evidence", []):
-                        st.markdown(f"- ✅ **{ev}**")
+                        st.markdown(f"-  **{ev}**")
                     if not expert.get("project_evidence"):
                         st.write("No specific deployment or empirical metrics detected.")
 
@@ -397,15 +313,15 @@ if st.button("🚀 Evaluate Candidate Suitability", type="primary", use_containe
                 # Transferable skills & Interview questions
                 t_col1, t_col2 = st.columns(2)
                 with t_col1:
-                    st.markdown("#### 🔄 Transferable Skills & Tooling Equivalencies")
+                    st.markdown("####  Transferable Skills & Tooling Equivalencies")
                     if expert.get("transferable_skills"):
                         for t in expert["transferable_skills"]:
-                            st.markdown(f"- 💡 {t}")
+                            st.markdown(f"-  {t}")
                     else:
                         st.write("Direct keyword overlap satisfied without major architectural substitutions.")
 
                 with t_col2:
-                    st.markdown("#### 🎯 Recommended Technical Interview Questions")
+                    st.markdown("####  Recommended Technical Interview Questions")
                     for idx, q in enumerate(expert.get("suggested_interview_questions", []), 1):
                         st.markdown(f"**Q{idx}:** {q}")
             else:

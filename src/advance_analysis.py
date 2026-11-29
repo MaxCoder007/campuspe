@@ -33,7 +33,8 @@ class HumanExpertEvaluator:
         j_lower = jd_text.lower()
 
         # 1. Career Stage & Seniority Detection
-        career_stage, stage_notes = self._detect_career_stage(r_lower, ml_result)
+        career_stage = self._detect_career_stage(r_lower, ml_result)
+        stage_notes = ""
 
         # 2. Project Depth & Deployment Evaluation
         project_depth = self._assess_project_depth(r_lower)
@@ -52,11 +53,8 @@ class HumanExpertEvaluator:
         # 5. Role-Specific Seniority Fit Matrix
         fit_matrix = self._build_fit_matrix(career_stage, expert_score, project_depth)
 
-        # 6. Targeted Interview Questions
-        interview_qs = self._generate_interview_questions(r_lower, j_lower, ml_result, project_depth)
 
-        # 7. Model vs Human Divergence Analysis
-        divergence = self._analyze_divergence(ml_result["matching_score"], expert_score, ml_result["suitability"], expert_suitability)
+
 
         # 8. Recruiter Verdict Narrative
         verdict = self._synthesize_recruiter_verdict(
@@ -80,12 +78,10 @@ class HumanExpertEvaluator:
             "transferable_skills": transferable,
             "seniority_fit_matrix": fit_matrix,
             "recruiter_verdict": verdict,
-            "divergence_analysis": divergence,
-            "suggested_interview_questions": interview_qs,
             "score_breakdown": score_breakdown
         }
 
-    def _detect_career_stage(self, r_lower: str, ml_result: Dict[str, Any]) -> tuple:
+    def _detect_career_stage(self, r_lower: str, ml_result: Dict[str, Any]) -> str:
         """Identify candidate's realistic career level."""
         student_indicators = [
             "student", "b.e", "b.tech", "cgpa", "hackathon", "seeking internship",
@@ -96,14 +92,13 @@ class HumanExpertEvaluator:
         exp_years = ml_result.get("experience_assessment", {}).get("candidate_experience_years", 0.0)
 
         if is_student or exp_years < 1.0:
-            return "Student / Entry-Level Fresher", "Early-career talent with strong foundational project velocity; high upside for junior/intern roles."
+            return "Student / Entry-Level Fresher"
         elif exp_years < 3.0:
-            return "Junior Professional (1-2 yrs)", "Demonstrates practical development experience; ideal for guided engineering positions."
+            return "Junior Professional (1-2 yrs)"
         elif exp_years < 5.0:
-            return "Mid-Level Professional (3-5 yrs)", "Solid autonomous delivery capability across full stack or ML workflows."
+            return "Mid-Level Professional (3-5 yrs)"
         else:
-            return "Senior / Lead (5+ yrs)", "Extensive commercial track record capable of architectural leadership and mentoring."
-
+            return "Senior / Lead (5+ yrs)"
     def _assess_project_depth(self, r_lower: str) -> Dict[str, Any]:
         """Assess whether projects demonstrate genuine execution or shallow buzzwords."""
         evidence = []
@@ -136,11 +131,11 @@ class HumanExpertEvaluator:
             depth_score += 15
 
         if depth_score >= 70:
-            rating = "High (Production Deployed / Empirical Metrics)"
+            rating = "High"
         elif depth_score >= 40:
-            rating = "Moderate (Applied Machine Learning Projects)"
+            rating = "Moderate "
         else:
-            rating = "Basic (Academic / Conceptual Projects)"
+            rating = "Basic"
 
         return {
             "score": min(100, depth_score),
@@ -214,15 +209,15 @@ class HumanExpertEvaluator:
         is_early = "Student" in career_stage or "Junior" in career_stage
         
         if is_early:
-            intern_fit = "🌟 High Fit (90-95%) — Top candidate for AI/ML Intern / Trainee"
-            junior_fit = "✅ Strong Fit (80-85%) — Ready for Junior Engineer / Associate roles with minimal onboarding"
-            mid_fit = "⚠️ Conditional Fit (55-65%) — High technical potential, requires senior oversight for commercial design"
-            senior_fit = "❌ Not Recommended (20-30%) — Insufficient commercial tenure for autonomous technical leadership"
+            intern_fit = " High Fit (90-95%) "
+            junior_fit = "Strong Fit (80-85%) "
+            mid_fit = "Conditional Fit (55-65%) "
+            senior_fit = " Not Recommended (20-30%)"
         else:
             intern_fit = "Overqualified"
-            junior_fit = "✅ Fully Qualified"
-            mid_fit = f"{'✅ Strong Fit' if expert_score >= 65 else '⚠️ Conditional Fit'}"
-            senior_fit = f"{'✅ Strong Fit' if expert_score >= 75 else '⚠️ Partial Fit'}"
+            junior_fit = " Fully Qualified"
+            mid_fit = f"{'Strong Fit' if expert_score >= 65 else '⚠️ Conditional Fit'}"
+            senior_fit = f"{'Strong Fit' if expert_score >= 75 else '⚠️ Partial Fit'}"
 
         return {
             "intern_fresher_fit": intern_fit,
@@ -231,55 +226,6 @@ class HumanExpertEvaluator:
             "senior_lead_fit": senior_fit
         }
 
-    def _generate_interview_questions(self, r_lower: str, j_lower: str,
-                                      ml_result: Dict[str, Any], project_depth: Dict[str, Any]) -> List[str]:
-        """Generate role-tailored technical interview questions."""
-        questions = []
-
-        if "rag" in r_lower or "chromadb" in r_lower:
-            questions.append(
-                "System Design & Retrieval: In your RAG system, how did you choose chunk size and top-k retrieval? "
-                "How do you handle vector hallucination and latency when scaling document collections?"
-            )
-
-        if "yolo" in r_lower or "computer vision" in r_lower:
-            questions.append(
-                "Computer Vision & Inference: You achieved an 84.6% mAP@50 on object detection. "
-                "What data augmentations and post-processing steps (NMS, confidence thresholding) yielded the largest metric gains?"
-            )
-
-        if "docker" in r_lower and ("aws" in j_lower or "cloud" in j_lower):
-            questions.append(
-                "Cloud Migration: Your projects use Docker and Render/Vercel. "
-                "How would you deploy and scale your containerized FastAPI backend on AWS (e.g. ECS vs EKS vs App Runner)?"
-            )
-
-        if len(questions) < 3:
-            questions.append(
-                "Model Evaluation & Generalization: When benchmarked across multiple algorithms, how did you prevent "
-                "data leakage during feature preprocessing and cross-validation?"
-            )
-
-        return questions[:3]
-
-    def _analyze_divergence(self, ml_score: float, expert_score: float, ml_label: str, expert_label: str) -> str:
-        """Explain why human expert evaluation differs from automated statistical models."""
-        diff = expert_score - ml_score
-        if abs(diff) < 5.0:
-            return "Close Alignment: The automated statistical model and human expert recruiter are in strong agreement on candidate viability."
-        elif diff > 0:
-            return (
-                f"Human Score is +{diff:.1f} points higher than ML Model: "
-                "Automated bi-encoders and tree models penalize exact missing keywords (such as AWS or explicit commercial years). "
-                "A human technical evaluator recognizes that the candidate's live Docker/Render deployments, modern RAG systems, "
-                "and empirical project metrics provide strong transferable proof of competency."
-            )
-        else:
-            return (
-                f"Human Score is {abs(diff):.1f} points lower than ML Model: "
-                "The statistical embedding model was influenced by broad keyword overlap, but human inspection reveals "
-                "a lack of hands-on deployment evidence or insufficient seniority for the role's autonomous responsibilities."
-            )
 
     def _synthesize_recruiter_verdict(self, career_stage: str, expert_suitability: str,
                                        expert_score: float, ml_score: float,

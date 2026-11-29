@@ -20,7 +20,7 @@ from src.config import HYBRID_MODEL_PATH, BASELINE_MODEL_PATH, SBERT_MODEL_NAME,
 from src.preprocessor import clean_text, mask_negations, extract_text_from_pdf
 from src.skill_extractor import SkillExtractor
 from src.experience_extractor import ExperienceExtractor
-from src.expert_evaluator import HumanExpertEvaluator
+from src.advance_analysis import HumanExpertEvaluator
 
 
 class CandidateSuitabilityPredictor:
@@ -142,7 +142,7 @@ class CandidateSuitabilityPredictor:
         # Alignment bonus for high-match candidates:
         # Allows flawless profiles with 100% skill coverage and experience surplus to reach 100.0
         alignment_bonus = 0.0
-        if skill_res['skill_coverage'] >= 0.85 and missing_mandatory_count == 0 and exp_res['experience_satisfied']:
+        if pred_class_id == 2 and skill_res['skill_coverage'] >= 0.85 and missing_mandatory_count == 0 and exp_res['experience_satisfied']:
             alignment_bonus += (skill_res['skill_coverage'] - 0.80) * 100.0
             if exp_gap >= 0:
                 alignment_bonus += min(15.0, exp_gap * 5.0)
@@ -153,8 +153,8 @@ class CandidateSuitabilityPredictor:
         matched_count = skill_res['matched_count']
         req_count = len(skill_res['required_skills'])
 
-        # Gatekeeper 1: Zero skills matched when skills are explicitly required -> Hard Unsuitable
-        if req_count > 0 and matched_count == 0:
+        # Gatekeeper 1: Zero skills matched or ML model predicted Unsuitable with zero matches -> Hard Unsuitable
+        if (req_count > 0 and matched_count == 0) or (pred_class_id == 0 and matched_count == 0):
             matching_score = min(matching_score, 32.0)
             suitability = 'Unsuitable'
         # Gatekeeper 2: Missing mandatory requirements -> Candidate can NEVER be fully Suitable
@@ -226,9 +226,9 @@ class CandidateSuitabilityPredictor:
             "prediction_explanation": explanation,
             "distinction_summary": distinction,
             "score_meaning": (
-                "Scores between 75-100 indicate high suitability with strong skill and experience coverage; "
-                "40-74 indicates partial suitability with transferable potential but notable gaps; "
-                "0-39 indicates significant mismatch in core mandatory competencies or domain alignment."
+                "Scores between 75-100 indicate high suitability  "
+                "40-74 indicates partial suitability  "
+                "0-39 indicates significant mismatch in core mandatory competencies"
             )
         }
 

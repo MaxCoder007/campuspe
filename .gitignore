@@ -9,3 +9,5 @@ my_code/resume_job_match_model/minilm_encoder/model.safetensors
 
 # Temporary scratch debugging script
 scripts/diagnose_failures.py
+scripts/generate_models_reprot.py
+scripts/evaluate_testcse_json.py
